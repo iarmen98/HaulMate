@@ -241,3 +241,31 @@ html.overlay-view body {
 .overlay-expanded .glow {
   position: absolute;
 }
+
+@media (max-width: 760px) {
+  .overlay-expanded .app {
+    padding: 16px 14px 24px;
+    gap: 14px;
+  }
+
+  .overlay-expanded .tiles {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+
+  .overlay-expanded .tile {
+    padding: 12px 14px;
+  }
+
+  .overlay-expanded .tile-value {
+    font-size: 18px;
+  }
+
+  .overlay-expanded .big-title {
+    font-size: 24px;
+  }
+
+  .overlay-expanded .panel {
+    padding: 14px;
+  }
+}
