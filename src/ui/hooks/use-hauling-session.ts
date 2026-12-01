@@ -79,8 +79,8 @@ export function useHaulingSession(): HaulingSession {
   const followFolder = useCallback(
     async (folder: FileSystemDirectoryHandle) => {
       try {
-        const handle = await getGameLogHandle(folder);
-        send({ type: 'follow', handle });
+        await getGameLogHandle(folder);
+        send({ type: 'followFolder', folder });
         setMode('live');
       } catch {
         setError('errorNoGameLog');

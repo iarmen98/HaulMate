@@ -10,7 +10,7 @@ describe('progress events', () => {
   it('reads arriving at an objective location', () => {
     const record = `${AT} [Notice] <CObjectiveMarkerComponent::RemovePlayer> MissionObjectiveMarker_16783[16783] - RemovePlayer - Player1[100000000000] added to removed player list (autoAddPlayers=true) - OnDisconnect: 0, missionId[${MISSION_ID}], objectiveId[${OBJECTIVE_ID}] [Team_MissionFeatures][Missions]`;
 
-    expect(parseRecord(record)).toEqual({
+    expect(parseRecord(record)).toMatchObject({
       type: 'ObjectiveAreaEntered',
       atMs: AT_MS,
       missionId: MISSION_ID,
@@ -35,7 +35,7 @@ describe('progress events', () => {
       parseRecord(
         `${AT} [Notice] <CEntityComponentFreightElevatorUIProvider::FillUnstowRequest> [FreightElevatorKioskUIProvider] LoadingPlatform_FreightElevator_Util_Exterior_Kiosk_Stanton[100000000000] - Processed bindings into transfer request - Entities: 0`,
       ),
-    ).toEqual({ type: 'FreightElevatorUsed', atMs: AT_MS });
+    ).toMatchObject({ type: 'FreightElevatorUsed', atMs: AT_MS });
     expect(
       parseRecord(
         `${AT} [Notice] <ObjectiveUpserted> Received ObjectiveUpserted push message for: mission_id ${MISSION_ID} - objective_id ${OBJECTIVE_ID} - state MISSION_OBJECTIVE_STATE_INPROGRESS - created 0 - flags=ShowInLog| [Team_GameServices][Missions]`,
@@ -43,12 +43,12 @@ describe('progress events', () => {
     ).toMatchObject({ type: 'ObjectiveProgressed', objectiveId: OBJECTIVE_ID });
   });
 
-  it('does not treat hidden pickup updates as progress', () => {
+  it('reads hidden pickup updates as progress without any cargo meaning', () => {
     expect(
       parseRecord(
         `${AT} [Notice] <ObjectiveUpserted> Received ObjectiveUpserted push message for: mission_id ${MISSION_ID} - objective_id ${OBJECTIVE_ID} - state MISSION_OBJECTIVE_STATE_INPROGRESS - created 0 - flags=Hidden| [Team_GameServices][Missions]`,
       ),
-    ).toBeNull();
+    ).toMatchObject({ type: 'ObjectiveProgressed', objectiveId: OBJECTIVE_ID });
   });
 
   it('strips reputation markup from new contract titles', () => {

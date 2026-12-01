@@ -6,8 +6,15 @@ export interface Vector3 {
 
 export type ObjectiveKind = 'pickup' | 'dropoff';
 
+export interface EventEvidence {
+  recordId: string;
+  line: string;
+  sourceName?: string;
+}
+
 interface EventBase {
   atMs: number;
+  evidence?: EventEvidence;
 }
 
 export interface PlayerIdentified extends EventBase {
@@ -62,9 +69,28 @@ export interface ObjectiveCompleted extends EventBase {
   objectiveId: string;
 }
 
+export interface ObjectiveProgressed extends EventBase {
+  type: 'ObjectiveProgressed';
+  missionId: string;
+  objectiveId: string;
+}
+
+export interface ContractEndUnclassified extends EventBase {
+  type: 'ContractEndUnclassified';
+  missionId: string;
+  completionType: string;
+}
+
+export interface MissionStateReported extends EventBase {
+  type: 'MissionStateReported';
+  missionId: string;
+  missionState: string;
+}
+
 export interface PayoutReceived extends EventBase {
   type: 'PayoutReceived';
   amountAuec: number;
+  missionId: string | null;
 }
 
 export interface LocationChanged extends EventBase {
@@ -134,6 +160,9 @@ export type HaulmateEvent =
   | ObjectiveMarkerCreated
   | ObjectiveAdded
   | ObjectiveCompleted
+  | ObjectiveProgressed
+  | ContractEndUnclassified
+  | MissionStateReported
   | PayoutReceived
   | LocationChanged
   | ShipBoarded

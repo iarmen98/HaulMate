@@ -18,6 +18,7 @@ Haulmate lee tu `Game.log` en directo mientras juegas, detecta los contratos de 
 ## Funciones
 
 - **Lectura del log en directo** — sigue `Game.log` mientras el juego escribe y detecta un log nuevo al reiniciar el juego.
+- **Sesiones a prueba de crashes** — tras un crash o un reinicio, recupera de `logbackups` los contratos de las partidas anteriores de la misma sesión de juego.
 - **Contratos y objetivos** — contratos aceptados, completados, fallidos y retirados, con sus objetivos de recogida y entrega.
 - **Mejor ruta** — solver exacto hasta 16 paradas y heurística a partir de ahí; respeta recoger antes de entregar y los SCU de tu nave.
 - **Confirmación de carga** — marca la carga cuando está en tu bodega.
@@ -76,7 +77,8 @@ El botón de flecha en la esquina de cada vista cambia de una a otra.
 
 - De momento solo Windows. La versión web necesita Chrome o Edge para la lectura en directo.
 - De momento solo se reconoce el texto del juego en inglés.
-- Los contratos aceptados antes del arranque actual del juego están en logs anteriores y no se detectan.
+- No se detectan los contratos de una sesión de juego anterior (más de 30 minutos entre partidas).
+- El log no refleja del todo las recogidas ni la carga física: el juego informa del progreso del contrato, no de lo que hay en tu bodega, así que la carga la confirmas tú.
 - Las recogidas se nombran a partir de lugares ya vistos; los nuevos aparecen como "Recogida desconocida".
 - Los tiempos son estimaciones por tipo de salto (mismo cuerpo, viaje cuántico, salto), no distancias reales. Ajústalos en **Ajustes**.
 

@@ -70,13 +70,15 @@ describe('load detection', () => {
     expect(status).toBe('toLoad');
   });
 
-  it('marks cargo on board when the game reports pickup progress', () => {
-    const status = readLegStatus([
+  it('only suggests confirming when the game reports pickup progress', () => {
+    const contract = buildState([
       ...baseEvents,
       { type: 'ObjectiveProgressed', atMs: 2, missionId: MISSION_ID, objectiveId: 'pickup_u_0' },
-    ]);
+    ]).contracts[MISSION_ID];
+    const leg = contract ? buildCargoLegs(contract, NO_INPUTS)[0] : undefined;
 
-    expect(status).toBe('onBoard');
+    expect(leg?.status).toBe('toLoad');
+    expect(leg?.pickupProgress).toBe('inProgress');
   });
 
   it('detects the pickups the player visited in a real multi-pickup contract', () => {

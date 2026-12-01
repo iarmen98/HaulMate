@@ -5,6 +5,8 @@ import type { Contract, ContractObjective } from './hauling-state';
 
 export type LegStatus = 'toLoad' | 'onBoard' | 'delivered';
 
+export type PickupProgress = 'pending' | 'inProgress' | 'completed';
+
 export interface CargoLeg {
   legId: string;
   missionId: string;
@@ -15,6 +17,7 @@ export interface CargoLeg {
   pickup: Place | null;
   dropoff: Place;
   status: LegStatus;
+  pickupProgress: PickupProgress;
 }
 
 export interface LegInputs {
@@ -41,6 +44,16 @@ function resolveObjectivePlace(objective: ContractObjective, systemId: string | 
 
 export function isUnknownPlace(place: Place): boolean {
   return place.name.startsWith(`${UNKNOWN_PLACE_PREFIX} `);
+}
+
+function describePickupProgress(pickup: ContractObjective | null): PickupProgress {
+  if (pickup === null) {
+    return 'pending';
+  }
+  if (pickup.completed) {
+    return 'completed';
+  }
+  return pickup.inProgress ? 'inProgress' : 'pending';
 }
 
 function splitEvenly(totalScu: number | null, parts: number): (number | null)[] {
@@ -90,6 +103,7 @@ export function buildCargoLegs(contract: Contract, inputs: LegInputs): CargoLeg[
           : inputs.loadedLegIds.has(legId) || pickup?.loadDetected === true
             ? 'onBoard'
             : 'toLoad',
+        pickupProgress: describePickupProgress(pickup ?? null),
       };
     });
   });
