@@ -22,9 +22,12 @@ const en = {
   connectDesktopHint:
     'Haulmate looks for the game on every drive when it starts. Pick the folder if it was not found.',
   followingFolder: 'Reading {path}',
-  overlayToggle: 'Show or hide the in-game overlay',
   overlayHint:
-    'Set Star Citizen to Borderless window mode so the overlay shows on top. {toggle} toggles it, {confirm} confirms the cargo at the next stop.',
+    'Set Star Citizen to Borderless window mode so Haulmate shows on top. {toggle} shows or hides it, {size} switches between the small and the large view, {confirm} confirms the cargo at the next stop.',
+  overlayExpand: 'Open the large view',
+  overlayCollapse: 'Back to the small view',
+  overlayHide: 'Hide',
+  quitApp: 'Quit Haulmate',
   overlayTitle: 'HAULMATE',
   overlayNextStop: 'Next stop · {index} of {count}',
   overlayConfirmHint: 'confirm cargo loaded · {loaded}/{total} SCU',
@@ -151,9 +154,12 @@ const es: Record<MessageKey, string> = {
   connectDesktopHint:
     'Haulmate busca el juego en todas las unidades al arrancar. Elige la carpeta si no la ha encontrado.',
   followingFolder: 'Leyendo {path}',
-  overlayToggle: 'Mostrar u ocultar el overlay del juego',
   overlayHint:
-    'Pon Star Citizen en modo Ventana sin bordes para que el overlay se vea encima. {toggle} lo muestra u oculta, {confirm} confirma la carga en la siguiente parada.',
+    'Pon Star Citizen en modo Ventana sin bordes para que Haulmate se vea encima. {toggle} lo muestra u oculta, {size} cambia entre la vista pequeña y la grande, {confirm} confirma la carga en la siguiente parada.',
+  overlayExpand: 'Abrir la vista grande',
+  overlayCollapse: 'Volver a la vista pequeña',
+  overlayHide: 'Ocultar',
+  quitApp: 'Salir de Haulmate',
   overlayTitle: 'HAULMATE',
   overlayNextStop: 'Siguiente parada · {index} de {count}',
   overlayConfirmHint: 'confirmar carga · {loaded}/{total} SCU',

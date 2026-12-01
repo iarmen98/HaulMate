@@ -5,8 +5,12 @@ import { describeCargoLine } from './components/route-panel';
 import { CALIBRATED_JUMP_COUNT } from '../routing';
 import { formatSystemName } from './format';
 import { findLeg } from './planner-model';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { PlannerView } from './app';
+import { ExpandIcon } from './components/icons';
 import { useDesktopHotkeys } from './hooks/use-desktop-hotkeys';
 import { usePlanner } from './hooks/use-planner';
+import type { Planner } from './hooks/use-planner';
 
 const MAX_UPCOMING_STOPS = 4;
 
@@ -26,8 +30,50 @@ function describeOverlayHop(hop: HopKind, systemKey: string, travelMs: number, t
   }
 }
 
-export function Overlay() {
-  const planner = usePlanner({ recordsHistory: false });
+export function OverlayShell() {
+  const planner = usePlanner({ recordsHistory: true });
+  const desktop = window.haulmateDesktop ?? null;
+  const [size, setSize] = useState<OverlaySize>('compact');
+  const plannerRef = useRef(planner);
+  plannerRef.current = planner;
+
+  useEffect(() => {
+    void desktop?.getOverlaySize().then(setSize);
+    return desktop?.onOverlaySizeChange(setSize);
+  }, [desktop]);
+
+  useEffect(() => desktop?.onConfirmNextStop(() => plannerRef.current.confirmNextStopLoaded()), [desktop]);
+  useEffect(() => desktop?.onMarkJumpStart(() => plannerRef.current.markJumpStart()), [desktop]);
+
+  useEffect(() => {
+    if (size !== 'expanded' || !desktop) {
+      return undefined;
+    }
+    const collapseOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        void desktop.toggleOverlaySize();
+      }
+    };
+    window.addEventListener('keydown', collapseOnEscape);
+    return () => window.removeEventListener('keydown', collapseOnEscape);
+  }, [size, desktop]);
+
+  if (size === 'expanded') {
+    return (
+      <div class="overlay-expanded">
+        <PlannerView planner={planner} desktop={desktop} />
+      </div>
+    );
+  }
+  return <CompactOverlay planner={planner} desktop={desktop} />;
+}
+
+interface CompactOverlayProps {
+  planner: Planner;
+  desktop: HaulmateDesktopBridge | null;
+}
+
+function CompactOverlay({ planner, desktop }: CompactOverlayProps) {
   const hotkeys = useDesktopHotkeys();
   const { i18n, plan, capacity, session } = planner;
   const { t, formatCompact } = i18n;
@@ -42,7 +88,11 @@ export function Overlay() {
   return (
     <I18nContext.Provider value={i18n}>
       <div class="overlay-root">
-        <section class="overlay-panel">
+        <section
+          class="overlay-panel"
+          onMouseEnter={() => void desktop?.setOverlayInteractive(true)}
+          onMouseLeave={() => void desktop?.setOverlayInteractive(false)}
+        >
           <div class="overlay-head">
             <span class="display overlay-brand">{t('overlayTitle')}</span>
             <span class={`overlay-status ${session.mode === 'live' ? 'live' : ''}`}>
@@ -52,6 +102,16 @@ export function Overlay() {
             <span class="mono overlay-ship">
               {capacity.shipName ?? t('chipNoShip')} · {capacity.capacityScu ?? '?'} SCU
             </span>
+            {desktop && (
+              <button
+                class="icon-button overlay-expand"
+                title={`${t('overlayExpand')} · ${hotkeys.toggleOverlaySize}`}
+                aria-label={t('overlayExpand')}
+                onClick={() => void desktop.toggleOverlaySize()}
+              >
+                <ExpandIcon />
+              </button>
+            )}
           </div>
 
           {next && plan ? (

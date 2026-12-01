@@ -53,10 +53,17 @@ En la versión web, **Probar la demo** carga una sesión de ejemplo y **Abrir ar
 
 ## Overlay en el juego
 
-La app de escritorio puede mostrar un panel transparente sobre el juego, abajo a la izquierda: siguiente parada, carga que subir o entregar, las paradas siguientes y tus ganancias. No captura clics del ratón, así que el juego sigue funcionando debajo.
+La app de escritorio vive entera en un overlay sobre el juego. Tiene dos vistas:
 
-- **Mayús+F8** lo muestra u oculta (o el botón de la app).
+- **Vista pequeña**, abajo a la izquierda: siguiente parada, carga que subir o entregar, las paradas siguientes y tus ganancias. Los clics pasan al juego salvo sobre el propio panel.
+- **Vista grande**: el planificador completo, centrado sobre el juego. Sirve para meter SCU y recompensas, cambiar ajustes o conectar la carpeta del juego.
+
+El botón de flecha en la esquina de cada vista cambia de una a otra.
+
+- **Mayús+F8** muestra u oculta Haulmate.
+- **Ctrl+F8** cambia entre la vista pequeña y la grande (**Esc** también cierra la grande).
 - **F8** confirma como cargada la carga de la siguiente parada.
+- Abrir Haulmate otra vez mientras está en marcha muestra la vista grande. **Salir de Haulmate** está en la vista grande.
 - **F9** marca el momento en que arranca el motor cuántico. El juego no lo registra, así que en los tres primeros saltos de cada nave Haulmate te pide esta marca y aprende lo rápida que es de verdad, aunque lleve otro motor. El tiempo total de la ruta aparece tras el primer salto cronometrado.
 - Pon Star Citizen en modo **Ventana sin bordes**; la pantalla completa exclusiva tapa cualquier otra ventana.
 

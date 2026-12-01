@@ -1,6 +1,6 @@
 import { createContext } from 'preact';
 import { useContext } from 'preact/hooks';
-import { LANGUAGES, MESSAGES } from './messages';
+import { MESSAGES } from './messages';
 import type { Language, MessageKey } from './messages';
 
 export type Translate = (key: MessageKey, params?: Record<string, string | number>) => string;
@@ -11,17 +11,6 @@ export interface I18n {
   formatNumber: (value: number) => string;
   formatCompact: (value: number) => string;
   formatTime: (atMs: number) => string;
-}
-
-export function detectLanguage(preferred: readonly string[]): Language {
-  for (const tag of preferred) {
-    const base = tag.toLowerCase().split('-')[0];
-    const match = LANGUAGES.find((language) => language === base);
-    if (match) {
-      return match;
-    }
-  }
-  return 'en';
 }
 
 export function createI18n(language: Language): I18n {

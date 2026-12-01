@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'preact/hooks';
-import { createI18n, detectLanguage } from '../../i18n/translate';
+import { createI18n } from '../../i18n/translate';
 import {
   applyQuantumSpeed,
   collectJumpSamples,
@@ -70,7 +70,7 @@ export interface PlannerOptions {
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
-  language: detectLanguage(typeof navigator === 'undefined' ? [] : navigator.languages),
+  language: 'en',
   shipOverride: null,
   customCapacityScu: {},
   usableCapacityPercent: 100,

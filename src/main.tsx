@@ -1,6 +1,6 @@
 import { render } from 'preact';
 import { App } from './ui/app';
-import { Overlay } from './ui/overlay';
+import { OverlayShell } from './ui/overlay';
 import './ui/styles.css';
 import './ui/overlay.css';
 
@@ -11,5 +11,5 @@ if (root) {
   if (isOverlay) {
     document.documentElement.classList.add('overlay-view');
   }
-  render(isOverlay ? <Overlay /> : <App />, root);
+  render(isOverlay ? <OverlayShell /> : <App />, root);
 }

@@ -10,7 +10,17 @@ contextBridge.exposeInMainWorld('haulmateDesktop', {
     ipcRenderer.on('log:chunk', handler);
     return () => ipcRenderer.removeListener('log:chunk', handler);
   },
-  toggleOverlay: () => ipcRenderer.invoke('overlay:toggle'),
+  hideOverlay: () => ipcRenderer.invoke('overlay:hide'),
+  getOverlaySize: () => ipcRenderer.invoke('overlay:get-size'),
+  toggleOverlaySize: () => ipcRenderer.invoke('overlay:toggle-size'),
+  setOverlayInteractive: (isInteractive) =>
+    ipcRenderer.invoke('overlay:set-interactive', isInteractive === true),
+  onOverlaySizeChange: (listener) => {
+    const handler = (_event, size) => listener(size);
+    ipcRenderer.on('overlay:size', handler);
+    return () => ipcRenderer.removeListener('overlay:size', handler);
+  },
+  quit: () => ipcRenderer.invoke('app:quit'),
   getHotkeys: () => ipcRenderer.invoke('overlay:hotkeys'),
   onConfirmNextStop: (listener) => {
     const handler = () => listener();
