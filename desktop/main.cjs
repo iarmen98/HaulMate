@@ -19,17 +19,19 @@ const APP_SCHEME = 'app';
 const APP_HOST = 'haulmate';
 const DIST_FOLDER = path.join(__dirname, '..', 'dist');
 const CONFIG_FILE_NAME = 'desktop-config.json';
-const HOTKEYS = { confirmLoaded: 'F8', toggleOverlay: 'Shift+F8' };
-const OVERLAY_WIDTH_PX = 400;
-const OVERLAY_HEIGHT_PX = 540;
+const HOTKEYS = { confirmLoaded: 'F8', toggleOverlay: 'Shift+F8', toggleOverlaySize: 'Ctrl+F8' };
+const COMPACT_WIDTH_PX = 400;
+const COMPACT_HEIGHT_PX = 540;
+const EXPANDED_MAX_WIDTH_PX = 1480;
+const EXPANDED_MAX_HEIGHT_PX = 960;
 const OVERLAY_MARGIN_PX = 24;
 
 protocol.registerSchemesAsPrivileged([
   { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ]);
 
-let mainWindow = null;
 let overlayWindow = null;
+let overlaySize = 'compact';
 const tailsBySender = new Map();
 
 function readConfig() {
@@ -77,10 +79,86 @@ function startFollowing(sender, folder) {
   return { folder, logPath };
 }
 
-function createSecureWindow(options) {
-  return new BrowserWindow({
-    ...options,
+function measureOverlayBounds(size) {
+  const { workArea } = electronScreen.getPrimaryDisplay();
+  if (size === 'compact') {
+    return {
+      width: COMPACT_WIDTH_PX,
+      height: COMPACT_HEIGHT_PX,
+      x: workArea.x + OVERLAY_MARGIN_PX,
+      y: workArea.y + workArea.height - COMPACT_HEIGHT_PX - OVERLAY_MARGIN_PX,
+    };
+  }
+  const width = Math.min(EXPANDED_MAX_WIDTH_PX, workArea.width - 2 * OVERLAY_MARGIN_PX);
+  const height = Math.min(EXPANDED_MAX_HEIGHT_PX, workArea.height - 2 * OVERLAY_MARGIN_PX);
+  return {
+    width,
+    height,
+    x: workArea.x + Math.round((workArea.width - width) / 2),
+    y: workArea.y + Math.round((workArea.height - height) / 2),
+  };
+}
+
+function applyOverlaySize(size) {
+  if (overlayWindow === null) {
+    return;
+  }
+  overlaySize = size;
+  const isExpanded = size === 'expanded';
+  overlayWindow.setBounds(measureOverlayBounds(size));
+  overlayWindow.setFocusable(isExpanded);
+  overlayWindow.setIgnoreMouseEvents(!isExpanded, { forward: true });
+  overlayWindow.webContents.send('overlay:size', size);
+  if (!overlayWindow.isVisible()) {
+    return;
+  }
+  if (isExpanded) {
+    overlayWindow.focus();
+  } else {
+    overlayWindow.blur();
+  }
+}
+
+function showOverlay() {
+  if (overlayWindow === null) {
+    return;
+  }
+  if (overlaySize === 'expanded') {
+    overlayWindow.show();
+    overlayWindow.focus();
+  } else {
+    overlayWindow.showInactive();
+  }
+}
+
+function toggleOverlay() {
+  if (overlayWindow?.isVisible()) {
+    overlayWindow.hide();
+  } else {
+    showOverlay();
+  }
+}
+
+function toggleOverlaySize() {
+  applyOverlaySize(overlaySize === 'compact' ? 'expanded' : 'compact');
+  showOverlay();
+}
+
+function createOverlayWindow(size) {
+  overlaySize = size;
+  overlayWindow = new BrowserWindow({
+    ...measureOverlayBounds(size),
     icon: path.join(__dirname, 'icon.png'),
+    transparent: true,
+    backgroundColor: '#00000000',
+    frame: false,
+    resizable: false,
+    movable: false,
+    focusable: size === 'expanded',
+    skipTaskbar: true,
+    hasShadow: false,
+    show: false,
+    title: 'Haulmate',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -88,62 +166,43 @@ function createSecureWindow(options) {
       sandbox: true,
     },
   });
-}
-
-function createOverlayWindow() {
-  const { workArea } = electronScreen.getPrimaryDisplay();
-  overlayWindow = createSecureWindow({
-    width: OVERLAY_WIDTH_PX,
-    height: OVERLAY_HEIGHT_PX,
-    x: workArea.x + OVERLAY_MARGIN_PX,
-    y: workArea.y + workArea.height - OVERLAY_HEIGHT_PX - OVERLAY_MARGIN_PX,
-    transparent: true,
-    backgroundColor: '#00000000',
-    frame: false,
-    resizable: false,
-    movable: false,
-    focusable: false,
-    skipTaskbar: true,
-    hasShadow: false,
-    show: false,
-    title: 'Haulmate overlay',
-  });
   overlayWindow.setAlwaysOnTop(true, 'screen-saver');
-  overlayWindow.setIgnoreMouseEvents(true);
-  overlayWindow.once('ready-to-show', () => overlayWindow?.showInactive());
+  overlayWindow.setIgnoreMouseEvents(size === 'compact', { forward: true });
+  overlayWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://')) {
+      void shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
+  overlayWindow.once('ready-to-show', () => showOverlay());
   overlayWindow.on('closed', () => {
     overlayWindow = null;
+    app.quit();
   });
   void overlayWindow.loadURL(`${APP_SCHEME}://${APP_HOST}/?view=overlay`);
 }
 
-function toggleOverlay() {
-  const isVisible = overlayWindow === null;
-  if (isVisible) {
-    createOverlayWindow();
-  } else {
-    overlayWindow.close();
-  }
-  writeConfig({ ...readConfig(), overlayVisible: isVisible });
-  return isVisible;
+function registerHotkeys() {
+  globalShortcut.register(HOTKEYS.confirmLoaded, () =>
+    overlayWindow?.webContents.send('hotkey:confirm-loaded'),
+  );
+  globalShortcut.register(HOTKEYS.toggleOverlay, () => toggleOverlay());
+  globalShortcut.register(HOTKEYS.toggleOverlaySize, () => toggleOverlaySize());
 }
 
-function registerHotkeys() {
-  globalShortcut.register(HOTKEYS.confirmLoaded, () => mainWindow?.webContents.send('hotkey:confirm-loaded'));
-  globalShortcut.register(HOTKEYS.toggleOverlay, () => toggleOverlay());
+function findStartFolder() {
+  const saved = readConfig().gameFolder;
+  if (typeof saved === 'string' && hasGameLog(saved)) {
+    return saved;
+  }
+  return findGameFolders()[0] ?? null;
 }
 
 function registerIpcHandlers() {
-  ipcMain.handle('folder:get-initial', () => {
-    const saved = readConfig().gameFolder;
-    if (typeof saved === 'string' && hasGameLog(saved)) {
-      return saved;
-    }
-    return findGameFolders()[0] ?? null;
-  });
+  ipcMain.handle('folder:get-initial', () => findStartFolder());
 
   ipcMain.handle('folder:pick', async () => {
-    const result = await dialog.showOpenDialog(mainWindow, {
+    const result = await dialog.showOpenDialog(overlayWindow, {
       title: 'StarCitizen\\LIVE',
       properties: ['openDirectory'],
     });
@@ -162,45 +221,37 @@ function registerIpcHandlers() {
     if (typeof folder !== 'string' || !hasGameLog(folder)) {
       return { status: 'noGameLog' };
     }
-    if (event.sender === mainWindow?.webContents) {
-      writeConfig({ ...readConfig(), gameFolder: folder });
-    }
+    writeConfig({ ...readConfig(), gameFolder: folder });
     return { status: 'ok', ...startFollowing(event.sender, folder) };
   });
 
   ipcMain.handle('log:stop', (event) => {
     stopFollowing(event.sender);
-    if (event.sender === mainWindow?.webContents) {
-      writeConfig({ ...readConfig(), gameFolder: null });
-    }
+    writeConfig({ ...readConfig(), gameFolder: null });
   });
 
-  ipcMain.handle('overlay:toggle', () => toggleOverlay());
+  ipcMain.handle('overlay:hide', () => overlayWindow?.hide());
+  ipcMain.handle('overlay:get-size', () => overlaySize);
+  ipcMain.handle('overlay:toggle-size', () => toggleOverlaySize());
+  ipcMain.handle('overlay:set-interactive', (_event, isInteractive) => {
+    if (overlaySize === 'compact') {
+      overlayWindow?.setIgnoreMouseEvents(isInteractive !== true, { forward: true });
+    }
+  });
   ipcMain.handle('overlay:hotkeys', () => HOTKEYS);
+  ipcMain.handle('app:quit', () => app.quit());
 }
 
-function createWindow() {
-  mainWindow = createSecureWindow({
-    width: 1480,
-    height: 960,
-    minWidth: 900,
-    minHeight: 600,
-    backgroundColor: '#06080C',
-    title: 'Haulmate',
-    autoHideMenuBar: true,
-  });
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('https://')) {
-      void shell.openExternal(url);
-    }
-    return { action: 'deny' };
-  });
-  mainWindow.on('closed', () => {
-    mainWindow = null;
-    app.quit();
-  });
-  void mainWindow.loadURL(`${APP_SCHEME}://${APP_HOST}/`);
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
 }
+
+app.on('second-instance', () => {
+  applyOverlaySize('expanded');
+  showOverlay();
+});
+
+app.on('will-quit', () => globalShortcut.unregisterAll());
 
 app.whenReady().then(() => {
   protocol.handle(APP_SCHEME, (request) => {
@@ -212,10 +263,7 @@ app.whenReady().then(() => {
   });
   registerIpcHandlers();
   registerHotkeys();
-  createWindow();
-  if (readConfig().overlayVisible === true) {
-    createOverlayWindow();
-  }
+  createOverlayWindow(findStartFolder() === null ? 'expanded' : 'compact');
 });
 
 app.on('will-quit', () => {

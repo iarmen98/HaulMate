@@ -15,7 +15,12 @@ interface HaulmateDesktopBridge {
   stop(): Promise<void>;
   onChunk(listener: (chunk: DesktopLogChunk) => void): () => void;
   onError(listener: (message: string) => void): () => void;
-  toggleOverlay(): Promise<boolean>;
+  hideOverlay(): Promise<void>;
+  getOverlaySize(): Promise<OverlaySize>;
+  toggleOverlaySize(): Promise<void>;
+  setOverlayInteractive(isInteractive: boolean): Promise<void>;
+  onOverlaySizeChange(listener: (size: OverlaySize) => void): () => void;
+  quit(): Promise<void>;
   getHotkeys(): Promise<DesktopHotkeys>;
   onConfirmNextStop(listener: () => void): () => void;
 }
@@ -23,7 +28,10 @@ interface HaulmateDesktopBridge {
 interface DesktopHotkeys {
   confirmLoaded: string;
   toggleOverlay: string;
+  toggleOverlaySize: string;
 }
+
+type OverlaySize = 'compact' | 'expanded';
 
 interface Window {
   haulmateDesktop?: HaulmateDesktopBridge;
