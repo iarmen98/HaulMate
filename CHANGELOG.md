@@ -17,3 +17,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - SCU and reward entry for contracts where the log does not carry them.
 - English and Spanish interface.
 - Demo mode with a sample session.
+- Contracts accepted before a game restart in the same play session: `logbackups` files are read before `Game.log` when each one ended at most 30 minutes before the next run started (up to 4), on connect and whenever the game restarts.
+- Every event keeps its evidence (source file, original line, record id); records read twice are dropped.
+- Pickup progress from `ObjectiveUpserted`, shown as a hint to confirm loading without marking cargo as on board.
+- `MissionEnded` push messages and unknown `EndMission` completion types are recorded instead of ignored.
+
+### Changed
+
+- Payouts use the notification's `MissionId` when present; otherwise they are matched by timing, flagged as `sequence` when several contracts were waiting, and never paid twice.
+- A replayed `Contract Accepted` no longer reopens a contract that already ended.

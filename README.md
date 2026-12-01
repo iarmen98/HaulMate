@@ -13,6 +13,7 @@ Haulmate reads your `Game.log` live while you play, picks up the hauling contrac
 ## Features
 
 - **Live log reading** — follows `Game.log` as the game writes it and picks up a new log when the game restarts.
+- **Crash-safe sessions** — after a crash or relaunch, contracts from earlier runs of the same play session are recovered from `logbackups`.
 - **Contracts and objectives** — accepted, completed, failed and withdrawn contracts, with their pickup and delivery objectives.
 - **Best route** — exact solver for up to 16 stops, heuristic beyond that; respects pick-up-before-delivery and your ship's SCU.
 - **Cargo confirmation** — tick off cargo as it lands in your hold.
@@ -54,7 +55,8 @@ If the browser refuses the folder, pick the `Game.log` file itself instead (no l
 
 - Live reading needs the File System Access API: Chrome or Edge on desktop.
 - Only English game text is recognised for now.
-- Contracts accepted before the current game launch are in older logs and are not picked up.
+- Contracts from an earlier play session (more than 30 minutes between game runs) are not picked up.
+- Pickups and physical cargo are not fully logged: the game reports contract progress, not what is in your hold, so loading is confirmed by you.
 - Pickups are named from places Haulmate has seen before; new ones show as "Unknown pickup".
 - Travel times are estimates by hop type (same body, quantum travel, jump), not real distances. Tune them in **Settings**.
 

@@ -7,7 +7,7 @@ What is known about the Star Citizen `Game.log` for Haulmate. Patterns marked **
 - Location: `<install>\StarCitizen\LIVE\Game.log` (also `PTU`, `TECH-PREVIEW`). Previous logs go to `LIVE\logbackups\` as `Game Build(<build>) <date> (<time>).log`. **Confirmed.**
 - The game starts a new `Game.log` on each launch. Haulmate detects this when the file shrinks or its first 256 bytes change.
 - The game writes while you read: the last line can be half-written. Haulmate buffers until a newline.
-- Contracts accepted in a previous game session live in the backups, not the current log.
+- Contracts accepted in a previous game session live in the backups, not the current log. Haulmate only reads the backups of the current play session: walking back from the current `Game.log`, a backup counts when it was last written at most 30 minutes before the next run's first timestamp (a crash or relaunch), up to 4 files.
 
 ## Records
 
@@ -56,7 +56,15 @@ These come with every contract and are the reliable source.
 | `<CLocalMissionPhaseMarker::CreateMarker> … missionId [<uuid>], generator name [<gen>], contract [<name>], … objectiveId [pickup_<uuid>_<n>] … position [x: …, y: …, z: …]` | `ObjectiveMarkerCreated`                                     | confirmed |
 | `<ObjectiveUpserted> … mission_id <uuid> - objective_id dropoff_… - state MISSION_OBJECTIVE_STATE_COMPLETED`                                                                | `ObjectiveCompleted`                                         | confirmed |
 | `<EndMission> Ending mission for player. MissionId[<uuid>] … CompletionType[Complete\|Fail\|Abandon\|Deactivate]`                                                           | `ContractCompleted` / `ContractFailed` / `ContractAbandoned` | confirmed |
+| `<EndMission> … CompletionType[<other>]`                                                                                                                                    | `ContractEndUnclassified`                                    | not seen  |
+| `<ObjectiveUpserted> … objective_id pickup_… - state MISSION_OBJECTIVE_STATE_INPROGRESS`                                                                                    | `ObjectiveProgressed`                                        | confirmed |
+| `<ObjectiveUpserted> … objective_id pickup_… - state MISSION_OBJECTIVE_STATE_COMPLETED`                                                                                     | `ObjectiveCompleted`                                         | confirmed |
+| `<MissionEnded> Received MissionEnded push message for: mission_id <uuid> - mission_state MISSION_STATE_<state>`                                                            | `MissionStateReported`                                       | confirmed |
 
+- A completed pickup objective is contractual progress, not proof that the cargo is in the hold. Haulmate only suggests confirming the load.
+- `MISSION_STATE_COMPLETED` ends a contract as completed; other mission states (`MISSION_STATE_ENDED`) are kept on the contract but do not change its status. Unknown `EndMission` types end it as `endedUnknown`, never as completed.
+- `phase_<uuid>` objectives and `MISSION_OBJECTIVE_STATE_WITHDRAWN` are ignored until their meaning is confirmed.
+- Batch deliveries log all `EndMission` records first and then all `Awarded` notifications in the same order, so payouts without `MissionId` are matched first-in first-out and flagged as `sequence`.
 - Objective ids are `pickup_<uuid>_<n>` and `dropoff_<uuid>_<n>` (older builds: `dropoff_<uuid>_<n>_<m>`).
 - The contract name encodes the shape: `…_AtoB`, `…_SingleToMulti4`, `…_Multi3ToSingle`, and usually the commodity, e.g. `RedWind_Pyro_SmallGrade_Solar_CFP_StationToOutpost_Hydrogen_CargoHauling_SingleToMulti4`.
 - Hauling generators seen: `RedWind_Hauling`, `Covalex_Hauling`, `LingFamilyHauling_Hauling`, `VisitingIasi` (Iasi contracts with `HaulCargo` in the name).
