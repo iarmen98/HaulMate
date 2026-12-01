@@ -57,6 +57,7 @@ La app de escritorio puede mostrar un panel transparente sobre el juego, abajo a
 
 - **Mayús+F8** lo muestra u oculta (o el botón de la app).
 - **F8** confirma como cargada la carga de la siguiente parada.
+- **F9** marca el momento en que arranca el motor cuántico. El juego no lo registra, así que en los tres primeros saltos de cada nave Haulmate te pide esta marca y aprende lo rápida que es de verdad, aunque lleve otro motor. El tiempo total de la ruta aparece tras el primer salto cronometrado.
 - Pon Star Citizen en modo **Ventana sin bordes**; la pantalla completa exclusiva tapa cualquier otra ventana.
 
 ## Limitaciones
