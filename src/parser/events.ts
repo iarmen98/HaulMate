@@ -89,6 +89,15 @@ export interface QuantumDestinationSelected extends EventBase {
   pointId: string;
 }
 
+export interface QuantumRouteCalculated extends EventBase {
+  type: 'QuantumRouteCalculated';
+  destinationId: string;
+}
+
+export interface QuantumTravelArrived extends EventBase {
+  type: 'QuantumTravelArrived';
+}
+
 export interface ObjectiveAreaEntered extends EventBase {
   type: 'ObjectiveAreaEntered';
   missionId: string;
@@ -130,6 +139,8 @@ export type HaulmateEvent =
   | ShipBoarded
   | ShipLeft
   | QuantumDestinationSelected
+  | QuantumRouteCalculated
+  | QuantumTravelArrived
   | ObjectiveAreaEntered
   | ObjectiveAreaLeft
   | ObjectiveProgressed

@@ -123,6 +123,22 @@ describe('parseRecord', () => {
     ).toMatchObject({ type: 'QuantumDestinationSelected', pointId: 'RR_P6_LEO' });
   });
 
+  it('parses a calculated quantum route', () => {
+    expect(
+      parseRecord(
+        `${AT} [Notice] <CSCItemNavigation::CalculateRoute> Successfully calculated route to rs_ext_pyro5_l2 fuel estimate 1258120.250000`,
+      ),
+    ).toEqual({ type: 'QuantumRouteCalculated', atMs: AT_MS, destinationId: 'rs_ext_pyro5_l2' });
+  });
+
+  it('parses a quantum arrival', () => {
+    expect(
+      parseRecord(
+        `${AT} [Notice] <Quantum Drive Arrived - Arrived at Final Destination> Quantum travel finished`,
+      ),
+    ).toEqual({ type: 'QuantumTravelArrived', atMs: AT_MS });
+  });
+
   it('flags hauling-looking notifications it does not understand', () => {
     expect(parseRecord(notification('Pick up 4 SCU of Hydrogen at Ruin Station: '))).toMatchObject({
       type: 'UnknownHaulingLineFound',

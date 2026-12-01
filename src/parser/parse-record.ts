@@ -16,6 +16,8 @@ const END_MISSION_PATTERN =
   /<EndMission> Ending mission for player\. MissionId\[([0-9a-f-]+)\][\s\S]*?CompletionType\[(\w+)\]/;
 const LOCATION_PATTERN = /requested inventory for Location\[([^\]]+)\]/;
 const CHARACTER_PATTERN = /<AccountLoginCharacterStatus_Character> Character: [\s\S]*? - name (\S+) - state/;
+const QUANTUM_ROUTE_PATTERN = /Successfully calculated route to (\S+) fuel estimate/;
+const QUANTUM_ARRIVED_PATTERN = /<Quantum Drive Arrived - Arrived at Final Destination>/;
 const QUANTUM_DESTINATION_PATTERN = /selected point (\S+) as their destination/;
 
 const CONTRACT_ACCEPTED_PATTERN = /^Contract Accepted:\s*([\s\S]*?)\s*:?\s*$/;
@@ -189,6 +191,15 @@ export function parseRecord(record: string): HaulmateEvent | null {
   const character = CHARACTER_PATTERN.exec(record);
   if (character?.[1]) {
     return { type: 'PlayerIdentified', atMs, playerName: character[1] };
+  }
+
+  const route = QUANTUM_ROUTE_PATTERN.exec(record);
+  if (route?.[1]) {
+    return { type: 'QuantumRouteCalculated', atMs, destinationId: route[1] };
+  }
+
+  if (QUANTUM_ARRIVED_PATTERN.test(record)) {
+    return { type: 'QuantumTravelArrived', atMs };
   }
 
   const quantum = QUANTUM_DESTINATION_PATTERN.exec(record);
