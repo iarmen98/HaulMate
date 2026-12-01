@@ -11,4 +11,4 @@ pre-commit:
 commit-msg:
   commands:
     conventional:
-      run: node scripts/check-commit-message.js {1}
+      run: node scripts/check-commit-message.js "{1}"

@@ -7,7 +7,7 @@
 [![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](tsconfig.json)
 [![Conventional Commits](https://img.shields.io/badge/commits-conventional-fe5196.svg)](https://www.conventionalcommits.org/)
 
-Haulmate lee tu `Game.log` en directo mientras juegas, detecta los contratos de carga que aceptas y calcula el orden más rápido para cargar y entregar sin pasarte de la capacidad de tu nave. Funciona entero en tu navegador: sin instalador, sin cuenta, y el log nunca sale de tu PC.
+Haulmate lee tu `Game.log` en directo mientras juegas, detecta los contratos de carga que aceptas y calcula el orden más rápido para cargar y entregar sin pasarte de la capacidad de tu nave. Es una app de escritorio para Windows que funciona junto al juego: sin cuenta, y el log nunca sale de tu PC.
 
 [Read in English](README.md)
 
@@ -28,36 +28,53 @@ Haulmate lee tu `Game.log` en directo mientras juegas, detecta los contratos de 
 
 Desarrollo temprano (`0.x`). El formato del log no está documentado y cambia entre parches. Consulta [el plan del proyecto](docs/PLAN.md).
 
-## Ejecutarlo en local
+## Instalar
 
-Requisitos: [Node.js](https://nodejs.org/) 20 o superior, y Chrome o Edge.
+Descarga `Haulmate-Setup-<versión>.exe` de [Releases](https://github.com/iarmen98/HaulMate/releases) y ejecútalo. Aún no está firmado, así que Windows SmartScreen mostrará un aviso: elige **Más información → Ejecutar de todas formas**. La firma con SignPath Foundation está prevista (ver [ADR 3](docs/adr/0003-desktop-app-with-electron.md)).
+
+## Compilar desde el código
+
+Requisitos: [Node.js](https://nodejs.org/) 20 o superior y pnpm (`corepack enable` o `npm install -g pnpm`).
 
 ```bash
 git clone https://github.com/iarmen98/HaulMate.git
 cd HaulMate
-corepack enable    # o: npm install -g pnpm
 pnpm install
-pnpm dev
+pnpm desktop     # compila y abre la app de escritorio
+pnpm package     # genera el instalador en release/
+pnpm dev         # versión web en Chrome o Edge, para desarrollo
 ```
-
-Abre la URL que muestra Vite (normalmente `http://localhost:5173`).
 
 ## Cómo se usa
 
-1. Pulsa **Abrir carpeta del juego** y elige tu carpeta `StarCitizen\LIVE`, por ejemplo `C:\Program Files\Roberts Space Industries\StarCitizen\LIVE`.
+1. Abre Haulmate. Encuentra `StarCitizen\LIVE` en cualquier unidad por sí sola; si no, pulsa **Abrir carpeta del juego** y elígela, por ejemplo `C:\Program Files\Roberts Space Industries\StarCitizen\LIVE`.
 2. Acepta contratos de carga en el juego. Aparecen en Haulmate según llegan al log.
 3. Elige tu nave en **Ajustes** si Haulmate no la ha detectado y sigue la ruta.
 4. Confirma la carga cuando esté en la bodega y copia la siguiente parada en el buscador del mapa estelar.
 
 El juego no registra los SCU de todos los contratos. Cuando una tarjeta te los pida, cópialos de tu mobiGlas. Las recompensas son opcionales; añádelas para ver el pago de la ruta y tus ganancias, ya que las versiones recientes del juego no registran los pagos.
 
-¿Sin el juego a mano? Pulsa **Probar la demo**.
+En la versión web, **Probar la demo** carga una sesión de ejemplo y **Abrir archivo Game.log** lee un log una vez cuando el navegador no puede abrir la carpeta.
 
-Si el navegador no deja abrir la carpeta, elige el propio archivo `Game.log` (sin actualización en directo; usa **Recargar** para leerlo de nuevo).
+## Overlay en el juego
+
+La app de escritorio vive entera en un overlay sobre el juego. Tiene dos vistas:
+
+- **Vista pequeña**, abajo a la izquierda: siguiente parada, carga que subir o entregar, las paradas siguientes y tus ganancias. Los clics pasan al juego salvo sobre el propio panel.
+- **Vista grande**: el planificador completo, centrado sobre el juego. Sirve para meter SCU y recompensas, cambiar ajustes o conectar la carpeta del juego.
+
+El botón de flecha en la esquina de cada vista cambia de una a otra.
+
+- **Mayús+F8** muestra u oculta Haulmate.
+- **Ctrl+F8** cambia entre la vista pequeña y la grande (**Esc** también cierra la grande).
+- **F8** confirma como cargada la carga de la siguiente parada.
+- Abrir Haulmate otra vez mientras está en marcha muestra la vista grande. **Salir de Haulmate** está en la vista grande.
+- **F9** marca el momento en que arranca el motor cuántico. El juego no lo registra, así que en los tres primeros saltos de cada nave Haulmate te pide esta marca y aprende lo rápida que es de verdad, aunque lleve otro motor. El tiempo total de la ruta aparece tras el primer salto cronometrado.
+- Pon Star Citizen en modo **Ventana sin bordes**; la pantalla completa exclusiva tapa cualquier otra ventana.
 
 ## Limitaciones
 
-- La lectura en directo necesita la File System Access API: Chrome o Edge de escritorio.
+- De momento solo Windows. La versión web necesita Chrome o Edge para la lectura en directo.
 - De momento solo se reconoce el texto del juego en inglés.
 - Los contratos aceptados antes del arranque actual del juego están en logs anteriores y no se detectan.
 - Las recogidas se nombran a partir de lugares ya vistos; los nuevos aparecen como "Recogida desconocida".

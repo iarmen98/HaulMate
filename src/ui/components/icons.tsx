@@ -97,3 +97,45 @@ export function CopyIcon({ size = 18, color = '#1A0E04' }: IconProps) {
     </svg>
   );
 }
+
+export function ExpandIcon({ size = 16, color = '#FFD2AE' }: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M14 4h6v6" />
+      <path d="M20 4l-7 7" />
+      <path d="M10 20H4v-6" />
+      <path d="M4 20l7-7" />
+    </svg>
+  );
+}
+
+export function CollapseIcon({ size = 16, color = '#FFD2AE' }: IconProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M20 10h-6V4" />
+      <path d="M14 10l7-7" />
+      <path d="M4 14h6v6" />
+      <path d="M10 14l-7 7" />
+    </svg>
+  );
+}

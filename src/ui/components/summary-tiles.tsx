@@ -6,6 +6,7 @@ interface SummaryTilesProps {
   remainingPayoutAuec: number | null;
   sessionEarnedAuec: number;
   sessionJobCount: number;
+  isEtaKnown: boolean;
 }
 
 export function SummaryTiles({
@@ -13,6 +14,7 @@ export function SummaryTiles({
   remainingPayoutAuec,
   sessionEarnedAuec,
   sessionJobCount,
+  isEtaKnown,
 }: SummaryTilesProps) {
   const { t, formatNumber } = useI18n();
   const stopCount = plan?.visits.length ?? 0;
@@ -38,7 +40,15 @@ export function SummaryTiles({
       <div class="tile">
         <p class="tile-label">{t('tileEta')}</p>
         <p class="tile-value">
-          ~{Math.round((plan?.totalMs ?? 0) / 60_000)} <small>{t('tileEtaDetail')}</small>
+          {isEtaKnown ? (
+            <>
+              ~{Math.round((plan?.totalMs ?? 0) / 60_000)} <small>{t('tileEtaDetail')}</small>
+            </>
+          ) : (
+            <>
+              — <small>{t('etaAfterFirstJump')}</small>
+            </>
+          )}
         </p>
       </div>
       <div class="tile earned">
