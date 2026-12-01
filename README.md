@@ -53,10 +53,17 @@ In the web version, **Try the demo** loads a sample session, and **Open Game.log
 
 ## In-game overlay
 
-The desktop app can show a small transparent panel over the game, bottom left: next stop, cargo to load or deliver, the stops after it and your earnings. It never takes mouse clicks, so the game keeps working underneath.
+The desktop app lives entirely in an overlay over the game. It has two views:
 
-- **Shift+F8** shows or hides it (or use the button in the app).
+- **Small view**, bottom left: next stop, cargo to load or deliver, the stops after it and your earnings. Mouse clicks pass through to the game except on the panel itself.
+- **Large view**: the full planner, centred over the game. Use it to enter SCU and rewards, change settings or connect the game folder.
+
+The arrow button in the corner of each view switches between them.
+
+- **Shift+F8** shows or hides Haulmate.
+- **Ctrl+F8** switches between the small and the large view (**Esc** also closes the large view).
 - **F8** confirms the cargo at the next stop as loaded.
+- Opening Haulmate again while it runs brings up the large view. **Quit Haulmate** is in the large view.
 - Set Star Citizen to **Borderless** window mode; exclusive fullscreen draws over every other window.
 
 ## Limitations

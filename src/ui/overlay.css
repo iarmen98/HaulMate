@@ -190,3 +190,21 @@ html.overlay-view body {
   font-size: 14px;
   font-weight: 600;
 }
+
+.overlay-expand {
+  margin-left: 2px;
+}
+
+.overlay-expanded {
+  position: relative;
+  height: 100vh;
+  overflow: auto;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background:
+    radial-gradient(900px 600px at 85% -10%, rgba(255, 122, 26, 0.2), transparent 60%), rgba(6, 8, 12, 0.94);
+}
+
+.overlay-expanded .glow {
+  position: absolute;
+}

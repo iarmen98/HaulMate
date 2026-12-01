@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'preact/hooks';
 import { I18nContext } from '../i18n/translate';
 import { CargoChart } from './components/cargo-chart';
 import { ConnectPanel } from './components/connect-panel';
@@ -10,27 +9,44 @@ import { NextStopPanel } from './components/next-stop-panel';
 import { RoutePanel } from './components/route-panel';
 import { SettingsPanel } from './components/settings-panel';
 import { SummaryTiles } from './components/summary-tiles';
+import { CollapseIcon } from './components/icons';
 import { useDesktopHotkeys } from './hooks/use-desktop-hotkeys';
 import { usePlanner } from './hooks/use-planner';
+import type { Planner } from './hooks/use-planner';
 import { describeStop } from './planner-model';
 
 export function App() {
   const planner = usePlanner({ recordsHistory: true });
+  return <PlannerView planner={planner} desktop={null} />;
+}
+
+interface PlannerViewProps {
+  planner: Planner;
+  desktop: HaulmateDesktopBridge | null;
+}
+
+export function PlannerView({ planner, desktop }: PlannerViewProps) {
   const { session, state, i18n, plan, capacity, currentPlace } = planner;
   const { t } = i18n;
-  const desktop = typeof window === 'undefined' ? undefined : window.haulmateDesktop;
   const hotkeys = useDesktopHotkeys();
-
-  const plannerRef = useRef(planner);
-  plannerRef.current = planner;
-
-  useEffect(() => desktop?.onConfirmNextStop(() => plannerRef.current.confirmNextStopLoaded()), [desktop]);
 
   return (
     <I18nContext.Provider value={i18n}>
       <div class="glow" aria-hidden="true" />
       <main class="app">
-        <Header mode={session.mode} place={currentPlace} capacity={capacity} />
+        <div class="header-row">
+          <Header mode={session.mode} place={currentPlace} capacity={capacity} />
+          {desktop && (
+            <button
+              class="icon-button"
+              title={t('overlayCollapse')}
+              aria-label={t('overlayCollapse')}
+              onClick={() => void desktop.toggleOverlaySize()}
+            >
+              <CollapseIcon />
+            </button>
+          )}
+        </div>
         {planner.errorText && <p class="warning">{planner.errorText}</p>}
         {!planner.isConnected ? (
           <ConnectPanel session={session} />
@@ -90,12 +106,21 @@ export function App() {
                 />
                 {desktop && (
                   <div class="panel" style={{ gap: 10 }}>
-                    <button class="button outline" onClick={() => void desktop.toggleOverlay()}>
-                      {t('overlayToggle')}
-                    </button>
                     <span class="small-note">
-                      {t('overlayHint', { toggle: hotkeys.toggleOverlay, confirm: hotkeys.confirmLoaded })}
+                      {t('overlayHint', {
+                        toggle: hotkeys.toggleOverlay,
+                        size: hotkeys.toggleOverlaySize,
+                        confirm: hotkeys.confirmLoaded,
+                      })}
                     </span>
+                    <div class="row-start">
+                      <button class="button small" onClick={() => void desktop.hideOverlay()}>
+                        {t('overlayHide')}
+                      </button>
+                      <button class="button small" onClick={() => void desktop.quit()}>
+                        {t('quitApp')}
+                      </button>
+                    </div>
                   </div>
                 )}
                 <SettingsPanel
