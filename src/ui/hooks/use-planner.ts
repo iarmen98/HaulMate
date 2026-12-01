@@ -147,7 +147,15 @@ export function usePlanner({ recordsHistory }: PlannerOptions) {
     { ...DEFAULT_TRAVEL_TIMING, ...settings.timing, ...QUANTUM_TIMING },
     quantumSpeed,
   );
-  const plan = useRoutePlan(buildRouteRequest(views, currentPlace, capacity, timing));
+  const missingScuCount = new Set(
+    views
+      .flatMap((view) => view.legs)
+      .filter((leg) => leg.status !== 'delivered' && leg.scu === null)
+      .map((leg) => `${leg.missionId}/${leg.dropoffObjectiveId}`),
+  ).size;
+  const plan = useRoutePlan(
+    buildRouteRequest(missingScuCount > 0 ? [] : views, currentPlace, capacity, timing),
+  );
 
   useEffect(() => {
     if (isDemo || loggedJumpSamples.length === 0) {
@@ -247,9 +255,7 @@ export function usePlanner({ recordsHistory }: PlannerOptions) {
       state.firstEventAtMs !== null && state.lastEventAtMs !== null
         ? state.lastEventAtMs - state.firstEventAtMs
         : 0,
-    unknownScuCount: views
-      .flatMap((view) => view.legs)
-      .filter((leg) => leg.status !== 'delivered' && leg.scu === null).length,
+    unknownScuCount: missingScuCount,
     unknownPlaceCount: new Set(
       views
         .flatMap((view) => view.legs.flatMap((leg) => [leg.pickup, leg.dropoff]))

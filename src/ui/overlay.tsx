@@ -93,7 +93,7 @@ function CompactOverlay({ planner, desktop }: CompactOverlayProps) {
           onMouseEnter={() => void desktop?.setOverlayInteractive(true)}
           onMouseLeave={() => void desktop?.setOverlayInteractive(false)}
         >
-          <div class="overlay-head">
+          <div class="overlay-head" title={t('overlayDragHint')}>
             <span class="display overlay-brand">{t('overlayTitle')}</span>
             <span class={`overlay-status ${session.mode === 'live' ? 'live' : ''}`}>
               <span class="dot" aria-hidden="true" />
@@ -147,7 +147,14 @@ function CompactOverlay({ planner, desktop }: CompactOverlayProps) {
             </div>
           ) : (
             <div class="overlay-next">
-              <span class="overlay-line">{t('overlayIdle')}</span>
+              <span class={`overlay-line ${planner.unknownScuCount > 0 ? 'load' : ''}`}>
+                {planner.unknownScuCount > 0
+                  ? t('overlayNeedsScu', {
+                      count: planner.unknownScuCount,
+                      hotkey: hotkeys.toggleOverlaySize,
+                    })
+                  : t('overlayIdle')}
+              </span>
             </div>
           )}
 

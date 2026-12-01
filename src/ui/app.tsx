@@ -35,7 +35,7 @@ export function PlannerView({ planner, desktop }: PlannerViewProps) {
     <I18nContext.Provider value={i18n}>
       <div class="glow" aria-hidden="true" />
       <main class="app">
-        <div class="header-row">
+        <div class="header-row" title={desktop ? t('overlayDragHint') : undefined}>
           <Header mode={session.mode} place={currentPlace} capacity={capacity} />
           {desktop && (
             <button
@@ -101,6 +101,7 @@ export function PlannerView({ planner, desktop }: PlannerViewProps) {
               <div class="column">
                 <NextStopPanel
                   plan={plan}
+                  missingScuCount={planner.unknownScuCount}
                   legIndex={planner.legIndex}
                   describeStopName={planner.describeStopName}
                   onConfirmLoaded={planner.confirmLoaded}

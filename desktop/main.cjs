@@ -30,6 +30,9 @@ const COMPACT_HEIGHT_PX = 540;
 const EXPANDED_MAX_WIDTH_PX = 1480;
 const EXPANDED_MAX_HEIGHT_PX = 960;
 const OVERLAY_MARGIN_PX = 24;
+const MIN_VISIBLE_PX = 80;
+const EXPANDED_MIN_WIDTH_PX = 520;
+const EXPANDED_MIN_HEIGHT_PX = 420;
 
 protocol.registerSchemesAsPrivileged([
   { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
@@ -84,7 +87,50 @@ function startFollowing(sender, folder) {
   return { folder, logPath };
 }
 
+function isPositionVisible(bounds) {
+  return electronScreen.getAllDisplays().some(({ workArea }) => {
+    const overlapX =
+      Math.min(bounds.x + bounds.width, workArea.x + workArea.width) - Math.max(bounds.x, workArea.x);
+    const overlapY =
+      Math.min(bounds.y + bounds.height, workArea.y + workArea.height) - Math.max(bounds.y, workArea.y);
+    return overlapX >= MIN_VISIBLE_PX && overlapY >= MIN_VISIBLE_PX;
+  });
+}
+
 function measureOverlayBounds(size) {
+  const defaults = measureDefaultOverlayBounds(size);
+  const saved = readConfig().overlayPositions?.[size];
+  if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+    const hasSize = size === 'expanded' && Number.isFinite(saved.width) && Number.isFinite(saved.height);
+    const bounds = {
+      ...defaults,
+      x: Math.round(saved.x),
+      y: Math.round(saved.y),
+      ...(hasSize
+        ? {
+            width: Math.max(EXPANDED_MIN_WIDTH_PX, Math.round(saved.width)),
+            height: Math.max(EXPANDED_MIN_HEIGHT_PX, Math.round(saved.height)),
+          }
+        : {}),
+    };
+    if (isPositionVisible(bounds)) {
+      return bounds;
+    }
+  }
+  return defaults;
+}
+
+function saveOverlayPosition() {
+  if (overlayWindow === null) {
+    return;
+  }
+  const { x, y, width, height } = overlayWindow.getBounds();
+  const config = readConfig();
+  const position = overlaySize === 'expanded' ? { x, y, width, height } : { x, y };
+  writeConfig({ ...config, overlayPositions: { ...config.overlayPositions, [overlaySize]: position } });
+}
+
+function measureDefaultOverlayBounds(size) {
   const { workArea } = electronScreen.getPrimaryDisplay();
   if (size === 'compact') {
     return {
@@ -110,6 +156,11 @@ function applyOverlaySize(size) {
   }
   overlaySize = size;
   const isExpanded = size === 'expanded';
+  overlayWindow.setResizable(isExpanded);
+  overlayWindow.setMinimumSize(
+    isExpanded ? EXPANDED_MIN_WIDTH_PX : COMPACT_WIDTH_PX,
+    isExpanded ? EXPANDED_MIN_HEIGHT_PX : COMPACT_HEIGHT_PX,
+  );
   overlayWindow.setBounds(measureOverlayBounds(size));
   overlayWindow.setFocusable(isExpanded);
   overlayWindow.setIgnoreMouseEvents(!isExpanded, { forward: true });
@@ -157,8 +208,10 @@ function createOverlayWindow(size) {
     transparent: true,
     backgroundColor: '#00000000',
     frame: false,
-    resizable: false,
-    movable: false,
+    resizable: size === 'expanded',
+    minWidth: size === 'expanded' ? EXPANDED_MIN_WIDTH_PX : COMPACT_WIDTH_PX,
+    minHeight: size === 'expanded' ? EXPANDED_MIN_HEIGHT_PX : COMPACT_HEIGHT_PX,
+    movable: true,
     focusable: size === 'expanded',
     skipTaskbar: true,
     hasShadow: false,
@@ -180,6 +233,8 @@ function createOverlayWindow(size) {
     return { action: 'deny' };
   });
   overlayWindow.once('ready-to-show', () => showOverlay());
+  overlayWindow.on('moved', () => saveOverlayPosition());
+  overlayWindow.on('resized', () => saveOverlayPosition());
   overlayWindow.on('closed', () => {
     overlayWindow = null;
     app.quit();
