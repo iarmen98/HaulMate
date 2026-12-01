@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Overlay-only desktop app: a small view in game and a large view with the full planner, switched with an arrow button or Ctrl+F8; Esc closes the large view.
 - Automatic progress: cargo counts as loaded when you use the freight elevator at a pickup and leave, and the selected quantum target is marked on the route.
 - Route times from real quantum travel: 1,200 trips in Game.log files rebuild distances between 28 places in Pyro and Stanton.
 - In-game overlay: transparent, click-through, always-on-top panel with the next stop and earnings; Shift+F8 toggles it and F8 confirms the cargo at the next stop.
@@ -19,5 +20,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Route planner: exact solver up to 16 stops, heuristic above, cargo capacity, usable-capacity margin and automatic batches for contracts larger than the hold.
 - Desktop planner: active contracts, earnings, optimal route, cargo chart, next stop with cargo confirmation and copy-to-starmap.
 - SCU and reward entry for contracts where the log does not carry them.
-- English and Spanish interface.
+- English interface, with Spanish available in the settings.
 - Demo mode with a sample session.
