@@ -32,6 +32,18 @@ html.overlay-view body {
   display: flex;
   align-items: center;
   gap: 10px;
+  cursor: move;
+  -webkit-app-region: drag;
+}
+
+.overlay-head button,
+.overlay-expanded .header-row button {
+  -webkit-app-region: no-drag;
+}
+
+.overlay-expanded .header-row {
+  cursor: move;
+  -webkit-app-region: drag;
 }
 
 .overlay-brand {

@@ -93,7 +93,7 @@ function CompactOverlay({ planner, desktop }: CompactOverlayProps) {
           onMouseEnter={() => void desktop?.setOverlayInteractive(true)}
           onMouseLeave={() => void desktop?.setOverlayInteractive(false)}
         >
-          <div class="overlay-head">
+          <div class="overlay-head" title={t('overlayDragHint')}>
             <span class="display overlay-brand">{t('overlayTitle')}</span>
             <span class={`overlay-status ${session.mode === 'live' ? 'live' : ''}`}>
               <span class="dot" aria-hidden="true" />

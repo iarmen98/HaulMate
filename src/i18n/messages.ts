@@ -25,6 +25,7 @@ const en = {
   overlayHint:
     'Set Star Citizen to Borderless window mode so Haulmate shows on top. {toggle} shows or hides it, {size} switches between the small and the large view, {confirm} confirms the cargo at the next stop.',
   overlayExpand: 'Open the large view',
+  overlayDragHint: 'Drag to move',
   overlayCollapse: 'Back to the small view',
   overlayHide: 'Hide',
   quitApp: 'Quit Haulmate',
@@ -158,6 +159,7 @@ const es: Record<MessageKey, string> = {
   overlayHint:
     'Pon Star Citizen en modo Ventana sin bordes para que Haulmate se vea encima. {toggle} lo muestra u oculta, {size} cambia entre la vista pequeña y la grande, {confirm} confirma la carga en la siguiente parada.',
   overlayExpand: 'Abrir la vista grande',
+  overlayDragHint: 'Arrastra para mover',
   overlayCollapse: 'Volver a la vista pequeña',
   overlayHide: 'Ocultar',
   quitApp: 'Salir de Haulmate',
