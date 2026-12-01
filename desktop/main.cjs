@@ -30,6 +30,7 @@ const COMPACT_HEIGHT_PX = 540;
 const EXPANDED_MAX_WIDTH_PX = 1480;
 const EXPANDED_MAX_HEIGHT_PX = 960;
 const OVERLAY_MARGIN_PX = 24;
+const MIN_VISIBLE_PX = 80;
 
 protocol.registerSchemesAsPrivileged([
   { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
@@ -84,7 +85,38 @@ function startFollowing(sender, folder) {
   return { folder, logPath };
 }
 
+function isPositionVisible(bounds) {
+  return electronScreen.getAllDisplays().some(({ workArea }) => {
+    const overlapX =
+      Math.min(bounds.x + bounds.width, workArea.x + workArea.width) - Math.max(bounds.x, workArea.x);
+    const overlapY =
+      Math.min(bounds.y + bounds.height, workArea.y + workArea.height) - Math.max(bounds.y, workArea.y);
+    return overlapX >= MIN_VISIBLE_PX && overlapY >= MIN_VISIBLE_PX;
+  });
+}
+
 function measureOverlayBounds(size) {
+  const defaults = measureDefaultOverlayBounds(size);
+  const saved = readConfig().overlayPositions?.[size];
+  if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+    const bounds = { ...defaults, x: Math.round(saved.x), y: Math.round(saved.y) };
+    if (isPositionVisible(bounds)) {
+      return bounds;
+    }
+  }
+  return defaults;
+}
+
+function saveOverlayPosition() {
+  if (overlayWindow === null) {
+    return;
+  }
+  const { x, y } = overlayWindow.getBounds();
+  const config = readConfig();
+  writeConfig({ ...config, overlayPositions: { ...config.overlayPositions, [overlaySize]: { x, y } } });
+}
+
+function measureDefaultOverlayBounds(size) {
   const { workArea } = electronScreen.getPrimaryDisplay();
   if (size === 'compact') {
     return {
@@ -158,7 +190,7 @@ function createOverlayWindow(size) {
     backgroundColor: '#00000000',
     frame: false,
     resizable: false,
-    movable: false,
+    movable: true,
     focusable: size === 'expanded',
     skipTaskbar: true,
     hasShadow: false,
@@ -180,6 +212,7 @@ function createOverlayWindow(size) {
     return { action: 'deny' };
   });
   overlayWindow.once('ready-to-show', () => showOverlay());
+  overlayWindow.on('moved', () => saveOverlayPosition());
   overlayWindow.on('closed', () => {
     overlayWindow = null;
     app.quit();
