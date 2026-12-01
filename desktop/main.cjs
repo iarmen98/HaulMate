@@ -19,7 +19,12 @@ const APP_SCHEME = 'app';
 const APP_HOST = 'haulmate';
 const DIST_FOLDER = path.join(__dirname, '..', 'dist');
 const CONFIG_FILE_NAME = 'desktop-config.json';
-const HOTKEYS = { confirmLoaded: 'F8', toggleOverlay: 'Shift+F8', toggleOverlaySize: 'Ctrl+F8' };
+const HOTKEYS = {
+  confirmLoaded: 'F8',
+  toggleOverlay: 'Shift+F8',
+  toggleOverlaySize: 'Ctrl+F8',
+  markJumpStart: 'F9',
+};
 const COMPACT_WIDTH_PX = 400;
 const COMPACT_HEIGHT_PX = 540;
 const EXPANDED_MAX_WIDTH_PX = 1480;
@@ -188,6 +193,9 @@ function registerHotkeys() {
   );
   globalShortcut.register(HOTKEYS.toggleOverlay, () => toggleOverlay());
   globalShortcut.register(HOTKEYS.toggleOverlaySize, () => toggleOverlaySize());
+  globalShortcut.register(HOTKEYS.markJumpStart, () =>
+    overlayWindow?.webContents.send('hotkey:mark-jump-start'),
+  );
 }
 
 function findStartFolder() {

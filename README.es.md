@@ -64,6 +64,7 @@ El botón de flecha en la esquina de cada vista cambia de una a otra.
 - **Ctrl+F8** cambia entre la vista pequeña y la grande (**Esc** también cierra la grande).
 - **F8** confirma como cargada la carga de la siguiente parada.
 - Abrir Haulmate otra vez mientras está en marcha muestra la vista grande. **Salir de Haulmate** está en la vista grande.
+- **F9** marca el momento en que arranca el motor cuántico. El juego no lo registra, así que en los tres primeros saltos de cada nave Haulmate te pide esta marca y aprende lo rápida que es de verdad, aunque lleve otro motor. El tiempo total de la ruta aparece tras el primer salto cronometrado.
 - Pon Star Citizen en modo **Ventana sin bordes**; la pantalla completa exclusiva tapa cualquier otra ventana.
 
 ## Limitaciones

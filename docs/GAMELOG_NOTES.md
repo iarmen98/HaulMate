@@ -91,6 +91,8 @@ Build 13220821 adds tiers and reputation markup: `Contract Accepted:  Experience
 
 Fuel scales with distance and with the ship's drive. `scripts/learn-travel.js` normalises fuel per ship against a Crusader C2, takes the median per pair of places, rebuilds positions for each system from the measured pairs (median error 0.3 % in Pyro) and fits quantum time to fuel. The result is `src/data/quantum-travel.json`, which the route planner uses.
 
+The log has no line for the moment the drive engages, so the time between selecting a target and arriving includes however long the player waited. To learn each ship's real speed, the player marks the jump start with **F9** or the **Mark jump start** button; the parser reads the route and arrival lines as `QuantumRouteCalculated` and `QuantumTravelArrived`, and the time from the mark to the arrival is fitted per ship (`src/routing/quantum-speed.ts`). Before the first timed jump the total route time is not shown.
+
 ## Location, ship and travel
 
 | Pattern                                                                      | Event                        | Status    |
@@ -98,6 +100,8 @@ Fuel scales with distance and with the ship's drive. `scripts/learn-travel.js` n
 | `requested inventory for Location[<code>]`                                   | `LocationChanged`            | confirmed |
 | `<AccountLoginCharacterStatus_Character> Character: … name <handle> - state` | `PlayerIdentified`           | confirmed |
 | `selected point <id> as their destination`                                   | `QuantumDestinationSelected` | confirmed |
+| `Successfully calculated route to <id> fuel estimate <n>`                    | `QuantumRouteCalculated`     | confirmed |
+| `<Quantum Drive Arrived - Arrived at Final Destination>`                     | `QuantumTravelArrived`       | confirmed |
 
 Location codes are structured: `RR_P6_LEO` (rest stop in low orbit of Pyro VI, Ruin Station), `RR_P2_L4` (Pyro II L4, Checkmate), `RR_JP_PyroStanton` (Stanton Gateway in Pyro), `Pyro4_Outpost_…`, `Stanton1_Lorville`, `Stanton3b_ArcCorp_Area056`. The body can be read from the code.
 

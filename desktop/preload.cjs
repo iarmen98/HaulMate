@@ -27,6 +27,11 @@ contextBridge.exposeInMainWorld('haulmateDesktop', {
     ipcRenderer.on('hotkey:confirm-loaded', handler);
     return () => ipcRenderer.removeListener('hotkey:confirm-loaded', handler);
   },
+  onMarkJumpStart: (listener) => {
+    const handler = () => listener();
+    ipcRenderer.on('hotkey:mark-jump-start', handler);
+    return () => ipcRenderer.removeListener('hotkey:mark-jump-start', handler);
+  },
   onError: (listener) => {
     const handler = (_event, message) => listener(message);
     ipcRenderer.on('log:error', handler);

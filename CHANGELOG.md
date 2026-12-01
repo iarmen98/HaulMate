@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Overlay-only desktop app: a small view in game and a large view with the full planner, switched with an arrow button or Ctrl+F8; Esc closes the large view.
+- Per-ship quantum speed: mark the jump start with F9 or a button for the first three jumps of each ship, and route times use that ship's measured speed; the total route time waits for the first timed jump.
 - Automatic progress: cargo counts as loaded when you use the freight elevator at a pickup and leave, and the selected quantum target is marked on the route.
 - Route times from real quantum travel: 1,200 trips in Game.log files rebuild distances between 28 places in Pyro and Stanton.
 - In-game overlay: transparent, click-through, always-on-top panel with the next stop and earnings; Shift+F8 toggles it and F8 confirms the cargo at the next stop.

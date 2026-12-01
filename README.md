@@ -64,6 +64,7 @@ The arrow button in the corner of each view switches between them.
 - **Ctrl+F8** switches between the small and the large view (**Esc** also closes the large view).
 - **F8** confirms the cargo at the next stop as loaded.
 - Opening Haulmate again while it runs brings up the large view. **Quit Haulmate** is in the large view.
+- **F9** marks the moment your quantum drive engages. The game does not log it, so for your first three jumps in each ship Haulmate asks for this mark and learns how fast that ship really is, upgraded drive included. The total route time appears after the first timed jump.
 - Set Star Citizen to **Borderless** window mode; exclusive fullscreen draws over every other window.
 
 ## Limitations

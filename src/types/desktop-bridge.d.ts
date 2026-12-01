@@ -23,12 +23,14 @@ interface HaulmateDesktopBridge {
   quit(): Promise<void>;
   getHotkeys(): Promise<DesktopHotkeys>;
   onConfirmNextStop(listener: () => void): () => void;
+  onMarkJumpStart(listener: () => void): () => void;
 }
 
 interface DesktopHotkeys {
   confirmLoaded: string;
   toggleOverlay: string;
   toggleOverlaySize: string;
+  markJumpStart: string;
 }
 
 type OverlaySize = 'compact' | 'expanded';
