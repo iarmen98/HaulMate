@@ -6,7 +6,9 @@ import { buildState } from '../../src/state/hauling-state';
 import {
   buildContractViews,
   buildRouteRequest,
+  describeJumpTimerStatus,
   listSessionEarnings,
+  measureQuantumTrips,
   resolveCurrentPlace,
   resolveShipCapacity,
 } from '../../src/ui/planner-model';
@@ -85,5 +87,33 @@ describe('demo session', () => {
 
     expect(request.tasks.find((task) => task.taskId === firstLeg?.legId)?.pickup).toBeNull();
     expect(request.tasks.some((task) => task.taskId === secondLeg?.legId)).toBe(false);
+  });
+});
+
+describe('quantum trips', () => {
+  const AT = (seconds: number) =>
+    `<2026-07-14T16:${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}.000Z>`;
+  const log = [
+    `${AT(0)} [Notice] <RequestLocationInventory> Player[Player1] requested inventory for Location[RR_P6_LEO]`,
+    `${AT(10)} [Notice] <CSCItemNavigation::CalculateRoute> Successfully calculated route to rs_ext_pyro5_l2 fuel estimate 1258120.250000`,
+    `${AT(300)} [Notice] <Quantum Drive Arrived - Arrived at Final Destination>`,
+    `${AT(320)} [Notice] <CSCItemNavigation::CalculateRoute> Successfully calculated route to rs_ext_pyro2_l4 fuel estimate 900000.000000`,
+  ].join('\n');
+  const tripState = buildState(parseLog(log));
+  const calculatedMs = Date.parse('2026-07-14T16:05:20.000Z');
+
+  it('measures a trip from where the ship was to the quantum target', () => {
+    const [first, second] = measureQuantumTrips(tripState, null);
+
+    expect(first?.distanceFuel).toBeGreaterThan(0);
+    expect(first?.arrivedAtMs).toBe(Date.parse('2026-07-14T16:05:00.000Z'));
+    expect(second?.distanceFuel).toBeGreaterThan(0);
+    expect(second?.arrivedAtMs).toBeNull();
+  });
+
+  it('asks for a mark while a jump is pending and times it once marked', () => {
+    expect(describeJumpTimerStatus(tripState, [])).toBe('ready');
+    expect(describeJumpTimerStatus(tripState, [calculatedMs + 15_000])).toBe('timing');
+    expect(describeJumpTimerStatus(buildState([]), [])).toBe('idle');
   });
 });

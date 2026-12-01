@@ -3,7 +3,7 @@ import type { Place } from '../data/places';
 import { findBodyPosition } from '../data/quantum-travel';
 import { findShipModel } from '../data/ships';
 import { readBaseTaskId } from '../routing';
-import type { CargoTask, RouteRequest, Stop, TravelTiming } from '../routing';
+import type { CargoTask, MeasuredQuantumTrip, RouteRequest, Stop, TravelTiming } from '../routing';
 import { buildCargoLegs } from '../state/cargo-legs';
 import type { CargoLeg, LegInputs } from '../state/cargo-legs';
 import { listActiveHaulingContracts, listCompletedHaulingContracts } from '../state/hauling-state';
@@ -163,4 +163,40 @@ export function countFailedContracts(state: HaulingState): number {
   return Object.values(state.contracts).filter(
     (contract) => contract.accepted && contract.status === 'failed',
   ).length;
+}
+
+export type JumpTimerStatus = 'idle' | 'ready' | 'timing';
+
+function measureBodyDistance(fromBodyId: string | null, toBodyId: string | null): number | null {
+  if (fromBodyId === null || toBodyId === null || fromBodyId === toBodyId) {
+    return null;
+  }
+  const systemId = fromBodyId.split('-')[0] ?? null;
+  if (systemId !== toBodyId.split('-')[0]) {
+    return null;
+  }
+  const from = findBodyPosition(systemId, fromBodyId);
+  const to = findBodyPosition(systemId, toBodyId);
+  return from && to ? Math.hypot(from[0] - to[0], from[1] - to[1], from[2] - to[2]) : null;
+}
+
+export function measureQuantumTrips(state: HaulingState, shipName: string | null): MeasuredQuantumTrip[] {
+  return state.quantumTrips
+    .filter((trip) => trip.shipName === shipName)
+    .map((trip) => ({
+      distanceFuel: measureBodyDistance(trip.fromBodyId, trip.toBodyId),
+      calculatedAtMs: trip.calculatedAtMs,
+      arrivedAtMs: trip.arrivedAtMs,
+    }));
+}
+
+export function describeJumpTimerStatus(
+  state: HaulingState,
+  jumpMarksMs: readonly number[],
+): JumpTimerStatus {
+  const last = state.quantumTrips.at(-1);
+  if (!last || last.arrivedAtMs !== null) {
+    return 'idle';
+  }
+  return jumpMarksMs.some((markMs) => markMs > last.calculatedAtMs) ? 'timing' : 'ready';
 }

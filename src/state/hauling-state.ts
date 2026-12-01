@@ -1,3 +1,4 @@
+import { describeLocationCode, describeQuantumTargetBody } from '../data/places';
 import type { HaulmateEvent, ObjectiveKind, Vector3 } from '../parser/events';
 
 export type ContractStatus = 'active' | 'completed' | 'failed' | 'abandoned';
@@ -34,11 +35,21 @@ export interface Payout {
   missionId: string | null;
 }
 
+export interface QuantumTrip {
+  shipName: string | null;
+  fromBodyId: string | null;
+  toBodyId: string | null;
+  calculatedAtMs: number;
+  arrivedAtMs: number | null;
+}
+
 export interface HaulingState {
   playerName: string | null;
   shipName: string | null;
   locationCode: string | null;
   quantumTargetId: string | null;
+  quantumBodyId: string | null;
+  quantumTrips: readonly QuantumTrip[];
   contracts: Readonly<Record<string, Contract>>;
   payouts: readonly Payout[];
   unknownHaulingLineCount: number;
@@ -53,6 +64,8 @@ export const INITIAL_HAULING_STATE: HaulingState = {
   shipName: null,
   locationCode: null,
   quantumTargetId: null,
+  quantumBodyId: null,
+  quantumTrips: [],
   contracts: {},
   payouts: [],
   unknownHaulingLineCount: 0,
@@ -156,6 +169,37 @@ function findContractAwaitingPayout(state: HaulingState, atMs: number): Contract
   return best;
 }
 
+const MAX_QUANTUM_TRIPS = 50;
+
+function describeQuantumPointBody(pointId: string): string | null {
+  return describeQuantumTargetBody(pointId) ?? describeLocationCode(pointId).bodyId;
+}
+
+function startQuantumTrip(state: HaulingState, atMs: number, destinationId: string): HaulingState {
+  const last = state.quantumTrips.at(-1);
+  const earlier = last && last.arrivedAtMs === null ? state.quantumTrips.slice(0, -1) : state.quantumTrips;
+  const trip: QuantumTrip = {
+    shipName: state.shipName,
+    fromBodyId: state.quantumBodyId,
+    toBodyId: describeQuantumPointBody(destinationId),
+    calculatedAtMs: atMs,
+    arrivedAtMs: null,
+  };
+  return { ...state, quantumTrips: [...earlier, trip].slice(-MAX_QUANTUM_TRIPS) };
+}
+
+function finishQuantumTrip(state: HaulingState, atMs: number): HaulingState {
+  const last = state.quantumTrips.at(-1);
+  if (!last || last.arrivedAtMs !== null) {
+    return state;
+  }
+  return {
+    ...state,
+    quantumBodyId: last.toBodyId,
+    quantumTrips: [...state.quantumTrips.slice(0, -1), { ...last, arrivedAtMs: atMs }],
+  };
+}
+
 function applyEvent(state: HaulingState, event: HaulmateEvent): HaulingState {
   switch (event.type) {
     case 'PlayerIdentified':
@@ -213,7 +257,11 @@ function applyEvent(state: HaulingState, event: HaulmateEvent): HaulingState {
         : withPayout;
     }
     case 'LocationChanged':
-      return { ...state, locationCode: event.locationCode };
+      return {
+        ...state,
+        locationCode: event.locationCode,
+        quantumBodyId: describeLocationCode(event.locationCode).bodyId ?? state.quantumBodyId,
+      };
     case 'ShipBoarded':
       return state.playerName === null || state.playerName === event.ownerName
         ? { ...state, shipName: event.shipName }
@@ -222,6 +270,10 @@ function applyEvent(state: HaulingState, event: HaulmateEvent): HaulingState {
       return state;
     case 'QuantumDestinationSelected':
       return { ...state, quantumTargetId: event.pointId };
+    case 'QuantumRouteCalculated':
+      return startQuantumTrip(state, event.atMs, event.destinationId);
+    case 'QuantumTravelArrived':
+      return finishQuantumTrip(state, event.atMs);
     case 'ObjectiveAreaEntered':
       return updateContract(state, event.missionId, (contract) =>
         updateObjective(contract, event.objectiveId, (objective) => ({
