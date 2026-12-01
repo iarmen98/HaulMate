@@ -1,12 +1,15 @@
 import type { HaulmateEvent, ObjectiveKind } from './events';
+import { computeRecordId } from './record-id';
 
 const TIMESTAMP_PATTERN = /^<(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?)>/;
 const NOTIFICATION_PATTERN =
   /<SHUDEvent_OnNotification> Added notification "([\s\S]*?)" \[\d+\] to queue\.[\s\S]*?MissionId: \[([0-9a-f-]*)\], ObjectiveId: \[([^\]]*)\]/;
 const MARKER_PATTERN =
   /<CLocalMissionPhaseMarker::CreateMarker> Creating objective marker: missionId \[([0-9a-f-]+)\], generator name \[([^\]]*)\], contract \[([^\]]*)\][\s\S]*?objectiveId \[((pickup|dropoff)_[^\]]+)\][\s\S]*?position \[x: (-?[\d.]+), y: (-?[\d.]+), z: (-?[\d.]+)\]/;
-const OBJECTIVE_UPSERTED_PATTERN =
-  /<ObjectiveUpserted> Received ObjectiveUpserted push message for: mission_id ([0-9a-f-]+) - objective_id (dropoff_\S+) - state MISSION_OBJECTIVE_STATE_COMPLETED/;
+const OBJECTIVE_STATE_PATTERN =
+  /<(?:ObjectiveUpserted|ObjectiveComplete)> Received \w+ push message for: mission_id ([0-9a-f-]+) - objective_id ((?:pickup|dropoff)_\S+) - state MISSION_OBJECTIVE_STATE_(\w+)/;
+const MISSION_ENDED_PATTERN =
+  /<MissionEnded> Received MissionEnded push message for: mission_id ([0-9a-f-]+) - mission_state (\w+)/;
 const END_MISSION_PATTERN =
   /<EndMission> Ending mission for player\. MissionId\[([0-9a-f-]+)\][\s\S]*?CompletionType\[(\w+)\]/;
 const LOCATION_PATTERN = /requested inventory for Location\[([^\]]+)\]/;
@@ -21,6 +24,7 @@ const CHANNEL_PATTERN = /^You have (joined|left the) channel '(.+) : ([^']+)'\.?
 const HAULING_HINT_PATTERN = /\bSCU\b|Hauler|Cargo Haul|Shipment/;
 
 const EMPTY_MISSION_ID = '00000000-0000-0000-0000-000000000000';
+const EVIDENCE_MAX_LENGTH = 400;
 
 export function parseTimestamp(record: string): number | null {
   const match = TIMESTAMP_PATTERN.exec(record);
@@ -85,7 +89,12 @@ function parseNotification(
 
   const payout = PAYOUT_PATTERN.exec(text);
   if (payout?.[1]) {
-    return { type: 'PayoutReceived', atMs, amountAuec: Number(payout[1].replace(/,/g, '')) };
+    return {
+      type: 'PayoutReceived',
+      atMs,
+      amountAuec: Number(payout[1].replace(/,/g, '')),
+      missionId: hasMission ? missionId : null,
+    };
   }
 
   const channel = CHANNEL_PATTERN.exec(text);
@@ -116,11 +125,44 @@ function parseEndMission(atMs: number, missionId: string, completionType: string
     case 'Withdraw':
       return { type: 'ContractAbandoned', atMs, missionId };
     default:
+      return { type: 'ContractEndUnclassified', atMs, missionId, completionType };
+  }
+}
+
+function parseObjectiveState(
+  atMs: number,
+  missionId: string,
+  objectiveId: string,
+  state: string,
+): HaulmateEvent | null {
+  switch (state) {
+    case 'COMPLETED':
+      return { type: 'ObjectiveCompleted', atMs, missionId, objectiveId };
+    case 'INPROGRESS':
+      return { type: 'ObjectiveProgressed', atMs, missionId, objectiveId };
+    default:
       return null;
   }
 }
 
-export function parseRecord(record: string): HaulmateEvent | null {
+function describeEvidence(record: string, sourceName: string | undefined): HaulmateEvent['evidence'] {
+  const firstLine = record.split('\n', 1)[0] ?? '';
+  const line =
+    firstLine.length > EVIDENCE_MAX_LENGTH ? `${firstLine.slice(0, EVIDENCE_MAX_LENGTH)}…` : firstLine;
+  const recordId = computeRecordId(record);
+  return sourceName === undefined ? { recordId, line } : { recordId, line, sourceName };
+}
+
+export function parseRecord(record: string, sourceName?: string): HaulmateEvent | null {
+  const event = parseRecordBody(record);
+  if (event === null) {
+    return null;
+  }
+  const evidence = describeEvidence(record, sourceName);
+  return evidence === undefined ? event : { ...event, evidence };
+}
+
+function parseRecordBody(record: string): HaulmateEvent | null {
   const atMs = parseTimestamp(record);
   if (atMs === null) {
     return null;
@@ -145,9 +187,14 @@ export function parseRecord(record: string): HaulmateEvent | null {
     };
   }
 
-  const upserted = OBJECTIVE_UPSERTED_PATTERN.exec(record);
-  if (upserted?.[1] && upserted[2]) {
-    return { type: 'ObjectiveCompleted', atMs, missionId: upserted[1], objectiveId: upserted[2] };
+  const objectiveState = OBJECTIVE_STATE_PATTERN.exec(record);
+  if (objectiveState?.[1] && objectiveState[2] && objectiveState[3]) {
+    return parseObjectiveState(atMs, objectiveState[1], objectiveState[2], objectiveState[3]);
+  }
+
+  const missionEnded = MISSION_ENDED_PATTERN.exec(record);
+  if (missionEnded?.[1] && missionEnded[2]) {
+    return { type: 'MissionStateReported', atMs, missionId: missionEnded[1], missionState: missionEnded[2] };
   }
 
   const endMission = END_MISSION_PATTERN.exec(record);

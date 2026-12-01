@@ -37,14 +37,16 @@ describe('buildState', () => {
       { type: 'ContractAccepted', atMs: 2, missionId: MISSION_ID, title: 'Member Hauler Needed' },
       { type: 'ContractCompleted', atMs: 10, missionId: MISSION_ID },
       { type: 'ContractCompleted', atMs: 11, missionId: MISSION_ID },
-      { type: 'PayoutReceived', atMs: 12, amountAuec: 28250 },
+      { type: 'PayoutReceived', atMs: 12, amountAuec: 28250, missionId: null },
     ]);
 
     const contract = state.contracts[MISSION_ID];
     expect(contract?.status).toBe('completed');
     expect(contract?.endedAtMs).toBe(10);
     expect(contract?.payoutAuec).toBe(28250);
-    expect(state.payouts).toEqual([{ atMs: 12, amountAuec: 28250, missionId: MISSION_ID }]);
+    expect(state.payouts).toEqual([
+      { atMs: 12, amountAuec: 28250, missionId: MISSION_ID, attribution: 'timing' },
+    ]);
   });
 
   it('only takes ships owned by the local player', () => {
