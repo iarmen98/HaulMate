@@ -15,5 +15,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Route planner: exact solver up to 16 stops, heuristic above, cargo capacity, usable-capacity margin and automatic batches for contracts larger than the hold.
 - Desktop planner: active contracts, earnings, optimal route, cargo chart, next stop with cargo confirmation and copy-to-starmap.
 - SCU and reward entry for contracts where the log does not carry them.
+- SIL Open Font License text for the bundled fonts, shipped in `public/fonts/OFL.txt`.
 - English and Spanish interface.
 - Demo mode with a sample session.

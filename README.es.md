@@ -2,6 +2,11 @@
 
 **Rutas de transporte de carga a partir de tu `Game.log` de Star Citizen.**
 
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-orange.svg)](LICENSE)
+[![Estado: desarrollo temprano](https://img.shields.io/badge/estado-0.x%20desarrollo%20temprano-orange.svg)](docs/PLAN.md)
+[![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](tsconfig.json)
+[![Conventional Commits](https://img.shields.io/badge/commits-conventional-fe5196.svg)](https://www.conventionalcommits.org/)
+
 Haulmate lee tu `Game.log` en directo mientras juegas, detecta los contratos de carga que aceptas y calcula el orden más rápido para cargar y entregar sin pasarte de la capacidad de tu nave. Funciona entero en tu navegador: sin instalador, sin cuenta, y el log nunca sale de tu PC.
 
 [Read in English](README.md)
@@ -62,6 +67,21 @@ Si el navegador no deja abrir la carpeta, elige el propio archivo `Game.log` (si
 
 Haulmate solo lee `Game.log`. Nunca lee la memoria del juego, no inyecta nada, no captura la pantalla ni envía pulsaciones al juego. Consulta [PRIVACY.md](PRIVACY.md).
 
+## Documentación
+
+- [Plan del proyecto](docs/PLAN.md) — alcance, arquitectura, fases y algoritmo de rutas (en inglés).
+- [Notas sobre Game.log](docs/GAMELOG_NOTES.md) — lo que se sabe del formato del log y con qué certeza (en inglés).
+- [Registros de decisiones de arquitectura](docs/adr/) (en inglés).
+- [Changelog](CHANGELOG.md).
+
+## Contribuir
+
+Consulta [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés). Respeta el [Código de conducta](CODE_OF_CONDUCT.md) y comunica los problemas de seguridad como se indica en [SECURITY.md](SECURITY.md).
+
+## Agradecimientos
+
+Los primeros patrones del log vienen de [NOVA AI](https://github.com/0zzyt0/NOVA-AI) (MIT). Gracias a las herramientas de la comunidad de Star Citizen que documentaron el log antes que nosotros.
+
 ## Licencia
 
-[MIT](LICENSE). Las fuentes (Unbounded, Hanken Grotesk, Martian Mono) están bajo SIL Open Font License 1.1.
+Código bajo [licencia MIT](LICENSE). Las fuentes incluidas (Unbounded, Hanken Grotesk, Martian Mono) están bajo la [SIL Open Font License 1.1](public/fonts/OFL.txt).
