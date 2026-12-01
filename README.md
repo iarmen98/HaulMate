@@ -2,6 +2,11 @@
 
 **Hauling routes from your Star Citizen `Game.log`.**
 
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-orange.svg)](LICENSE)
+[![Status: early development](https://img.shields.io/badge/status-0.x%20early%20development-orange.svg)](docs/PLAN.md)
+[![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](tsconfig.json)
+[![Conventional Commits](https://img.shields.io/badge/commits-conventional-fe5196.svg)](https://www.conventionalcommits.org/)
+
 Haulmate reads your `Game.log` live while you play, picks up the hauling contracts you accept and works out the fastest order to load and deliver them without going over your ship's cargo capacity. It is a desktop app for Windows that runs next to the game: no account, and the log never leaves your PC.
 
 [Leer en español](README.es.md)
@@ -79,10 +84,21 @@ The arrow button in the corner of each view switches between them.
 
 Haulmate only reads `Game.log`. It never reads game memory, injects anything, captures your screen or sends input to the game. See [PRIVACY.md](PRIVACY.md).
 
+## Documentation
+
+- [Project plan](docs/PLAN.md) — scope, architecture, phases and route algorithm.
+- [Game.log notes](docs/GAMELOG_NOTES.md) — what is known about the log format, and how confident we are.
+- [Architecture decision records](docs/adr/) — why the project is built the way it is.
+- [Changelog](CHANGELOG.md).
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) and report security issues as described in [SECURITY.md](SECURITY.md).
 
+## Acknowledgements
+
+The first log patterns came from [NOVA AI](https://github.com/0zzyt0/NOVA-AI) (MIT). Thanks to the Star Citizen community tools that documented the log before us.
+
 ## Licence
 
-[MIT](LICENSE). Fonts (Unbounded, Hanken Grotesk, Martian Mono) are under the SIL Open Font License 1.1.
+Code under the [MIT licence](LICENSE). Bundled fonts (Unbounded, Hanken Grotesk, Martian Mono) are under the [SIL Open Font License 1.1](public/fonts/OFL.txt).
