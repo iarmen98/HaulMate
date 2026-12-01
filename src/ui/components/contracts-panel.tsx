@@ -27,6 +27,9 @@ function ContractCard({
   const loadedScu = pendingLegs
     .filter((leg) => leg.status === 'onBoard')
     .reduce((sum, leg) => sum + (leg.scu ?? 0), 0);
+  const hasUnconfirmedPickup = pendingLegs.some(
+    (leg) => leg.status === 'toLoad' && leg.pickupProgress === 'completed',
+  );
   const pendingScu = pendingLegs.reduce((sum, leg) => sum + (leg.scu ?? 0), 0);
   const unknownDropoffs = [
     ...new Map(
@@ -84,6 +87,7 @@ function ContractCard({
           ))}
         </div>
       )}
+      {hasUnconfirmedPickup && <p class="small-note">{t('contractPickupReported')}</p>}
       <div class="row" style={{ fontSize: 12 }}>
         {view.crossesSystems ? (
           <span class="chip small accent">{t('contractCrossesJump')}</span>
