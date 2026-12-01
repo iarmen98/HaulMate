@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 dist/
 coverage/
 *.local
@@ -12,3 +12,4 @@ Thumbs.db
 Game.log
 logbackups/
 .claude/settings.local.json
+release/

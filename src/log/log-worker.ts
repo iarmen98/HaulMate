@@ -1,5 +1,6 @@
 import { EventDeduplicator } from '../parser/event-deduplicator';
 import { parseRecord, parseTimestamp } from '../parser/parse-record';
+import { RecordSplitter } from '../parser/record-splitter';
 import type { HaulmateEvent } from '../parser/events';
 import {
   BACKUP_FOLDER_NAME,
@@ -17,6 +18,7 @@ export type LogWorkerRequest =
   | { type: 'followFolder'; folder: FileSystemDirectoryHandle }
   | { type: 'readFile'; file: File }
   | { type: 'readText'; text: string }
+  | { type: 'appendText'; text: string; restarted: boolean }
   | { type: 'stop' };
 
 export type LogWorkerResponse =
@@ -38,6 +40,9 @@ const scope = self as unknown as {
 };
 
 let runId = 0;
+const pushedSplitter = new RecordSplitter();
+const pushedDeduplicator = new EventDeduplicator();
+let isFirstPush = true;
 
 function parseRecords(records: readonly string[], sourceName: string): HaulmateEvent[] {
   const events: HaulmateEvent[] = [];
@@ -162,8 +167,30 @@ async function followFolder(folder: FileSystemDirectoryHandle, currentRun: numbe
   }
 }
 
+function appendText(text: string, restarted: boolean): void {
+  if (restarted) {
+    pushedSplitter.reset();
+    pushedDeduplicator.reset();
+  }
+  const events = pushedDeduplicator.filter(parseRecords(pushedSplitter.push(text), GAME_LOG_FILE_NAME));
+  if (events.length > 0 || restarted) {
+    scope.postMessage({
+      type: 'events',
+      events,
+      restarted,
+      isInitialRead: isFirstPush,
+      historySourceNames: [],
+    });
+    isFirstPush = false;
+  }
+}
+
 scope.addEventListener('message', (message) => {
   const request = message.data;
+  if (request.type === 'appendText') {
+    appendText(request.text, request.restarted);
+    return;
+  }
   runId += 1;
   const currentRun = runId;
   const run = (): Promise<void> => {
@@ -175,6 +202,9 @@ scope.addEventListener('message', (message) => {
       case 'readText':
         return readOnce(createTextSource(request.text), 'demo', currentRun);
       case 'stop':
+        pushedSplitter.reset();
+        pushedDeduplicator.reset();
+        isFirstPush = true;
         return Promise.resolve();
     }
   };

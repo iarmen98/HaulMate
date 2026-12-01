@@ -10,13 +10,19 @@ const OBJECTIVE_STATE_PATTERN =
   /<(?:ObjectiveUpserted|ObjectiveComplete)> Received \w+ push message for: mission_id ([0-9a-f-]+) - objective_id ((?:pickup|dropoff)_\S+) - state MISSION_OBJECTIVE_STATE_(\w+)/;
 const MISSION_ENDED_PATTERN =
   /<MissionEnded> Received MissionEnded push message for: mission_id ([0-9a-f-]+) - mission_state (\w+)/;
+const MARKER_AREA_PATTERN =
+  /<CObjectiveMarkerComponent::(RemovePlayer|AddPlayer)> [\s\S]*?(added to|removed from) removed player list[\s\S]*?missionId\[([0-9a-f-]+)\], objectiveId\[([^\]]+)\]/;
+const FREIGHT_ELEVATOR_PATTERN = /<CEntityComponentFreightElevatorUIProvider::FillUnstowRequest>/;
 const END_MISSION_PATTERN =
   /<EndMission> Ending mission for player\. MissionId\[([0-9a-f-]+)\][\s\S]*?CompletionType\[(\w+)\]/;
 const LOCATION_PATTERN = /requested inventory for Location\[([^\]]+)\]/;
 const CHARACTER_PATTERN = /<AccountLoginCharacterStatus_Character> Character: [\s\S]*? - name (\S+) - state/;
+const QUANTUM_ROUTE_PATTERN = /Successfully calculated route to (\S+) fuel estimate/;
+const QUANTUM_ARRIVED_PATTERN = /<Quantum Drive Arrived - Arrived at Final Destination>/;
 const QUANTUM_DESTINATION_PATTERN = /selected point (\S+) as their destination/;
 
 const CONTRACT_ACCEPTED_PATTERN = /^Contract Accepted:\s*([\s\S]*?)\s*:?\s*$/;
+const MARKUP_PATTERN = /<[A-Za-z0-9]+>[\s\S]*?<\/[A-Za-z0-9]+>|<\/?[A-Za-z0-9]+>/g;
 const NEW_DELIVERY_PATTERN = /^New Objective: Deliver (\d+)\/(\d+) SCU of ([\s\S]+?) to ([\s\S]+?)\s*:?\s*$/;
 const DELIVERY_COMPLETE_PATTERN = /^Objective Complete: Deliver \d+\/\d+ SCU of /;
 const PAYOUT_PATTERN = /^Awarded ([\d,]+) aUEC/;
@@ -54,7 +60,8 @@ function parseNotification(
 
   const accepted = CONTRACT_ACCEPTED_PATTERN.exec(text);
   if (accepted && hasMission) {
-    return { type: 'ContractAccepted', atMs, missionId, title: accepted[1]?.trim() ?? '' };
+    const title = (accepted[1] ?? '').replace(MARKUP_PATTERN, '').replace(/\s+/g, ' ').trim();
+    return { type: 'ContractAccepted', atMs, missionId, title };
   }
 
   const delivery = NEW_DELIVERY_PATTERN.exec(text);
@@ -197,6 +204,20 @@ function parseRecordBody(record: string): HaulmateEvent | null {
     return { type: 'MissionStateReported', atMs, missionId: missionEnded[1], missionState: missionEnded[2] };
   }
 
+  const markerArea = MARKER_AREA_PATTERN.exec(record);
+  if (markerArea?.[3] && markerArea[4] && !/OnDisconnect: 1/.test(record)) {
+    return {
+      type: markerArea[2] === 'added to' ? 'ObjectiveAreaEntered' : 'ObjectiveAreaLeft',
+      atMs,
+      missionId: markerArea[3],
+      objectiveId: markerArea[4],
+    };
+  }
+
+  if (FREIGHT_ELEVATOR_PATTERN.test(record)) {
+    return { type: 'FreightElevatorUsed', atMs };
+  }
+
   const endMission = END_MISSION_PATTERN.exec(record);
   if (endMission?.[1] && endMission[2]) {
     return parseEndMission(atMs, endMission[1], endMission[2]);
@@ -210,6 +231,15 @@ function parseRecordBody(record: string): HaulmateEvent | null {
   const character = CHARACTER_PATTERN.exec(record);
   if (character?.[1]) {
     return { type: 'PlayerIdentified', atMs, playerName: character[1] };
+  }
+
+  const route = QUANTUM_ROUTE_PATTERN.exec(record);
+  if (route?.[1]) {
+    return { type: 'QuantumRouteCalculated', atMs, destinationId: route[1] };
+  }
+
+  if (QUANTUM_ARRIVED_PATTERN.test(record)) {
+    return { type: 'QuantumTravelArrived', atMs };
   }
 
   const quantum = QUANTUM_DESTINATION_PATTERN.exec(record);
