@@ -36,6 +36,7 @@ const en = {
   overlayToEarn: 'To earn',
   overlayEta: 'ETA',
   overlayIdle: 'No route yet. Accept hauling contracts.',
+  overlayNeedsScu: 'Enter the SCU of {count} drop-off(s) to plan the route. Open the large view: {hotkey}.',
   overlayJumpTo: 'JUMP → {system}',
   jumpTitle: 'Quantum speed',
   jumpReady:
@@ -96,7 +97,7 @@ const en = {
   routeUnload: '▼ Deliver {scu} SCU {commodity} · {label}',
   routeSplit: 'Split into batches: {labels}',
   routeOverCapacity: 'Cargo on board is above your hold. Check the ship and capacity in settings.',
-  routeUnknownScu: '{count} drop-off(s) have no SCU yet; they are routed but not counted in the hold.',
+  routeUnknownScu: 'Enter the SCU of {count} drop-off(s) in Active contracts to plan the route.',
   routeUnknownPlaces: '{count} place(s) could not be named from the log.',
   chartTitle: 'Cargo hold leaving each stop',
   chartSummary: 'Max {capacity} SCU · peak {peak} SCU ({percent} %)',
@@ -170,6 +171,8 @@ const es: Record<MessageKey, string> = {
   overlayToEarn: 'Por ganar',
   overlayEta: 'Tiempo',
   overlayIdle: 'Aún no hay ruta. Acepta contratos de carga.',
+  overlayNeedsScu:
+    'Escribe los SCU de {count} entrega(s) para calcular la ruta. Abre la vista grande: {hotkey}.',
   overlayJumpTo: 'SALTO → {system}',
   jumpTitle: 'Velocidad cuántica',
   jumpReady:
@@ -230,7 +233,7 @@ const es: Record<MessageKey, string> = {
   routeUnload: '▼ Entregar {scu} SCU {commodity} · {label}',
   routeSplit: 'Dividido en tandas: {labels}',
   routeOverCapacity: 'La carga a bordo supera tu bodega. Revisa la nave y la capacidad en ajustes.',
-  routeUnknownScu: '{count} entrega(s) sin SCU; se incluyen en la ruta pero no cuentan en la bodega.',
+  routeUnknownScu: 'Escribe los SCU de {count} entrega(s) en Contratos activos para calcular la ruta.',
   routeUnknownPlaces: '{count} lugar(es) no se pudieron nombrar desde el log.',
   chartTitle: 'Bodega al salir de cada parada',
   chartSummary: 'Máx. {capacity} SCU · pico {peak} SCU ({percent} %)',

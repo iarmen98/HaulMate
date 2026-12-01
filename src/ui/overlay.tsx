@@ -147,7 +147,14 @@ function CompactOverlay({ planner, desktop }: CompactOverlayProps) {
             </div>
           ) : (
             <div class="overlay-next">
-              <span class="overlay-line">{t('overlayIdle')}</span>
+              <span class={`overlay-line ${planner.unknownScuCount > 0 ? 'load' : ''}`}>
+                {planner.unknownScuCount > 0
+                  ? t('overlayNeedsScu', {
+                      count: planner.unknownScuCount,
+                      hotkey: hotkeys.toggleOverlaySize,
+                    })
+                  : t('overlayIdle')}
+              </span>
             </div>
           )}
 

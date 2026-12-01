@@ -8,6 +8,7 @@ import { describeCargoLine } from './route-panel';
 
 interface NextStopPanelProps {
   plan: RoutePlan | null;
+  missingScuCount: number;
   legIndex: LegIndex;
   describeStopName(placeKey: string): string;
   onConfirmLoaded(legIds: readonly string[]): void;
@@ -16,6 +17,7 @@ interface NextStopPanelProps {
 
 export function NextStopPanel({
   plan,
+  missingScuCount,
   legIndex,
   describeStopName,
   onConfirmLoaded,
@@ -28,7 +30,9 @@ export function NextStopPanel({
   if (!plan || !visit) {
     return (
       <section class="panel next-stop">
-        <p class="small-note">{t('nextStopEmpty')}</p>
+        <p class={missingScuCount > 0 ? 'warning' : 'small-note'}>
+          {missingScuCount > 0 ? t('routeUnknownScu', { count: missingScuCount }) : t('nextStopEmpty')}
+        </p>
       </section>
     );
   }

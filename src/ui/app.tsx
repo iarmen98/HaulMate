@@ -101,6 +101,7 @@ export function PlannerView({ planner, desktop }: PlannerViewProps) {
               <div class="column">
                 <NextStopPanel
                   plan={plan}
+                  missingScuCount={planner.unknownScuCount}
                   legIndex={planner.legIndex}
                   describeStopName={planner.describeStopName}
                   onConfirmLoaded={planner.confirmLoaded}
