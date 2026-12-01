@@ -31,6 +31,8 @@ const EXPANDED_MAX_WIDTH_PX = 1480;
 const EXPANDED_MAX_HEIGHT_PX = 960;
 const OVERLAY_MARGIN_PX = 24;
 const MIN_VISIBLE_PX = 80;
+const EXPANDED_MIN_WIDTH_PX = 520;
+const EXPANDED_MIN_HEIGHT_PX = 420;
 
 protocol.registerSchemesAsPrivileged([
   { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true } },
@@ -99,7 +101,18 @@ function measureOverlayBounds(size) {
   const defaults = measureDefaultOverlayBounds(size);
   const saved = readConfig().overlayPositions?.[size];
   if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-    const bounds = { ...defaults, x: Math.round(saved.x), y: Math.round(saved.y) };
+    const hasSize = size === 'expanded' && Number.isFinite(saved.width) && Number.isFinite(saved.height);
+    const bounds = {
+      ...defaults,
+      x: Math.round(saved.x),
+      y: Math.round(saved.y),
+      ...(hasSize
+        ? {
+            width: Math.max(EXPANDED_MIN_WIDTH_PX, Math.round(saved.width)),
+            height: Math.max(EXPANDED_MIN_HEIGHT_PX, Math.round(saved.height)),
+          }
+        : {}),
+    };
     if (isPositionVisible(bounds)) {
       return bounds;
     }
@@ -111,9 +124,10 @@ function saveOverlayPosition() {
   if (overlayWindow === null) {
     return;
   }
-  const { x, y } = overlayWindow.getBounds();
+  const { x, y, width, height } = overlayWindow.getBounds();
   const config = readConfig();
-  writeConfig({ ...config, overlayPositions: { ...config.overlayPositions, [overlaySize]: { x, y } } });
+  const position = overlaySize === 'expanded' ? { x, y, width, height } : { x, y };
+  writeConfig({ ...config, overlayPositions: { ...config.overlayPositions, [overlaySize]: position } });
 }
 
 function measureDefaultOverlayBounds(size) {
@@ -142,6 +156,11 @@ function applyOverlaySize(size) {
   }
   overlaySize = size;
   const isExpanded = size === 'expanded';
+  overlayWindow.setResizable(isExpanded);
+  overlayWindow.setMinimumSize(
+    isExpanded ? EXPANDED_MIN_WIDTH_PX : COMPACT_WIDTH_PX,
+    isExpanded ? EXPANDED_MIN_HEIGHT_PX : COMPACT_HEIGHT_PX,
+  );
   overlayWindow.setBounds(measureOverlayBounds(size));
   overlayWindow.setFocusable(isExpanded);
   overlayWindow.setIgnoreMouseEvents(!isExpanded, { forward: true });
@@ -189,7 +208,9 @@ function createOverlayWindow(size) {
     transparent: true,
     backgroundColor: '#00000000',
     frame: false,
-    resizable: false,
+    resizable: size === 'expanded',
+    minWidth: size === 'expanded' ? EXPANDED_MIN_WIDTH_PX : COMPACT_WIDTH_PX,
+    minHeight: size === 'expanded' ? EXPANDED_MIN_HEIGHT_PX : COMPACT_HEIGHT_PX,
     movable: true,
     focusable: size === 'expanded',
     skipTaskbar: true,
@@ -213,6 +234,7 @@ function createOverlayWindow(size) {
   });
   overlayWindow.once('ready-to-show', () => showOverlay());
   overlayWindow.on('moved', () => saveOverlayPosition());
+  overlayWindow.on('resized', () => saveOverlayPosition());
   overlayWindow.on('closed', () => {
     overlayWindow = null;
     app.quit();
