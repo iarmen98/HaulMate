@@ -19,7 +19,7 @@ const APP_SCHEME = 'app';
 const APP_HOST = 'haulmate';
 const DIST_FOLDER = path.join(__dirname, '..', 'dist');
 const CONFIG_FILE_NAME = 'desktop-config.json';
-const HOTKEYS = { confirmLoaded: 'F8', toggleOverlay: 'Shift+F8' };
+const HOTKEYS = { confirmLoaded: 'F8', toggleOverlay: 'Shift+F8', markJumpStart: 'F9' };
 const OVERLAY_WIDTH_PX = 400;
 const OVERLAY_HEIGHT_PX = 540;
 const OVERLAY_MARGIN_PX = 24;
@@ -131,6 +131,9 @@ function toggleOverlay() {
 function registerHotkeys() {
   globalShortcut.register(HOTKEYS.confirmLoaded, () => mainWindow?.webContents.send('hotkey:confirm-loaded'));
   globalShortcut.register(HOTKEYS.toggleOverlay, () => toggleOverlay());
+  globalShortcut.register(HOTKEYS.markJumpStart, () =>
+    mainWindow?.webContents.send('hotkey:mark-jump-start'),
+  );
 }
 
 function registerIpcHandlers() {

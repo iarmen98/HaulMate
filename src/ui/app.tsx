@@ -6,6 +6,7 @@ import { ContractsPanel } from './components/contracts-panel';
 import { EarningsPanel } from './components/earnings-panel';
 import { Footer } from './components/footer';
 import { Header } from './components/header';
+import { JumpTimerPanel } from './components/jump-timer-panel';
 import { NextStopPanel } from './components/next-stop-panel';
 import { RoutePanel } from './components/route-panel';
 import { SettingsPanel } from './components/settings-panel';
@@ -25,6 +26,7 @@ export function App() {
   plannerRef.current = planner;
 
   useEffect(() => desktop?.onConfirmNextStop(() => plannerRef.current.confirmNextStopLoaded()), [desktop]);
+  useEffect(() => desktop?.onMarkJumpStart(() => plannerRef.current.markJumpStart()), [desktop]);
 
   return (
     <I18nContext.Provider value={i18n}>
@@ -41,6 +43,7 @@ export function App() {
               remainingPayoutAuec={planner.remainingPayoutAuec}
               sessionEarnedAuec={planner.sessionEarnedAuec}
               sessionJobCount={planner.earnings.length}
+              isEtaKnown={planner.isEtaKnown}
             />
             <div class="columns">
               <div class="column">
@@ -87,6 +90,12 @@ export function App() {
                   describeStopName={planner.describeStopName}
                   onConfirmLoaded={planner.confirmLoaded}
                   onConfirmDelivered={planner.confirmDelivered}
+                />
+                <JumpTimerPanel
+                  status={planner.jumpTimerStatus}
+                  sampleCount={planner.jumpSampleCount}
+                  hotkey={hotkeys.markJumpStart}
+                  onMark={planner.markJumpStart}
                 />
                 {desktop && (
                   <div class="panel" style={{ gap: 10 }}>

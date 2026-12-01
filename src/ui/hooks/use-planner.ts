@@ -1,6 +1,13 @@
 import { useEffect, useMemo } from 'preact/hooks';
 import { createI18n, detectLanguage } from '../../i18n/translate';
-import { DEFAULT_TRAVEL_TIMING, readBaseTaskId } from '../../routing';
+import {
+  applyQuantumSpeed,
+  collectJumpSamples,
+  DEFAULT_TRAVEL_TIMING,
+  estimateQuantumSpeed,
+  readBaseTaskId,
+} from '../../routing';
+import type { JumpSample } from '../../routing';
 import { describeQuantumTargetBody } from '../../data/places';
 import { QUANTUM_TIMING } from '../../data/quantum-travel';
 import { isUnknownPlace } from '../../state/cargo-legs';
@@ -10,9 +17,11 @@ import {
   buildContractViews,
   buildRouteRequest,
   countFailedContracts,
+  describeJumpTimerStatus,
   describeStop,
   indexLegsByTaskId,
   listSessionEarnings,
+  measureQuantumTrips,
   resolveCurrentPlace,
   resolveShipCapacity,
 } from '../planner-model';
@@ -35,6 +44,25 @@ interface HistoryEntry {
 
 interface EarningsHistory {
   entries: Record<string, HistoryEntry>;
+}
+
+interface JumpMarks {
+  markedAtMs: number[];
+}
+
+interface QuantumSpeedSamples {
+  samplesByShip: Record<string, JumpSample[]>;
+}
+
+const MAX_JUMP_MARKS = 50;
+const MAX_SAMPLES_PER_SHIP = 20;
+const UNKNOWN_SHIP_KEY = 'unknown';
+
+function mergeJumpSamples(stored: readonly JumpSample[], fresh: readonly JumpSample[]): JumpSample[] {
+  const storedArrivals = new Set(stored.map((sample) => sample.arrivedAtMs));
+  return [...stored, ...fresh.filter((sample) => !storedArrivals.has(sample.arrivedAtMs))]
+    .sort((left, right) => left.arrivedAtMs - right.arrivedAtMs)
+    .slice(-MAX_SAMPLES_PER_SHIP);
 }
 
 export interface PlannerOptions {
@@ -77,6 +105,16 @@ export function usePlanner({ recordsHistory }: PlannerOptions) {
     EMPTY_LOG_INPUTS,
   );
   const [history, updateHistory] = usePersistentState<EarningsHistory>('earnings-history', { entries: {} });
+  const [jumpMarks, updateJumpMarks] = usePersistentState<JumpMarks>(
+    session.mode === 'demo' ? 'demo-jump-marks' : 'jump-marks',
+    { markedAtMs: [] },
+  );
+  const [speedSamples, updateSpeedSamples] = usePersistentState<QuantumSpeedSamples>(
+    'quantum-speed-samples',
+    {
+      samplesByShip: {},
+    },
+  );
   const i18n = useMemo(() => createI18n(settings.language), [settings.language]);
   const { t } = i18n;
   const { state } = session;
@@ -95,8 +133,34 @@ export function usePlanner({ recordsHistory }: PlannerOptions) {
   );
   const capacity = resolveShipCapacity(state, settings);
   const currentPlace = resolveCurrentPlace(state);
-  const timing = { ...DEFAULT_TRAVEL_TIMING, ...settings.timing, ...QUANTUM_TIMING };
+  const shipKey = state.shipName ?? UNKNOWN_SHIP_KEY;
+  const loggedJumpSamples = useMemo(
+    () => collectJumpSamples(measureQuantumTrips(state, state.shipName), jumpMarks.markedAtMs),
+    [state, jumpMarks.markedAtMs],
+  );
+  const isDemo = session.mode === 'demo';
+  const jumpSamples = isDemo
+    ? loggedJumpSamples
+    : mergeJumpSamples(speedSamples.samplesByShip[shipKey] ?? [], loggedJumpSamples);
+  const quantumSpeed = estimateQuantumSpeed(jumpSamples, QUANTUM_TIMING);
+  const timing = applyQuantumSpeed(
+    { ...DEFAULT_TRAVEL_TIMING, ...settings.timing, ...QUANTUM_TIMING },
+    quantumSpeed,
+  );
   const plan = useRoutePlan(buildRouteRequest(views, currentPlace, capacity, timing));
+
+  useEffect(() => {
+    if (isDemo || loggedJumpSamples.length === 0) {
+      return;
+    }
+    updateSpeedSamples((current) => {
+      const stored = current.samplesByShip[shipKey] ?? [];
+      const merged = mergeJumpSamples(stored, loggedJumpSamples);
+      return merged.length === stored.length
+        ? current
+        : { samplesByShip: { ...current.samplesByShip, [shipKey]: merged } };
+    });
+  }, [isDemo, loggedJumpSamples, shipKey, updateSpeedSamples]);
   const legIndex = useMemo(() => indexLegsByTaskId(views), [views]);
   const earnings = useMemo(
     () => listSessionEarnings(state, logInputs.rewardsAuec),
@@ -148,7 +212,6 @@ export function usePlanner({ recordsHistory }: PlannerOptions) {
     ? remainingRewards.reduce<number>((sum, reward) => sum + (reward ?? 0), 0)
     : null;
   const historyEntries = Object.values(history.entries);
-  const isDemo = session.mode === 'demo';
   const errorText =
     session.error === null
       ? null
@@ -197,6 +260,15 @@ export function usePlanner({ recordsHistory }: PlannerOptions) {
     quantumTargetBodyKey:
       state.quantumTargetId === null ? null : describeQuantumTargetBody(state.quantumTargetId),
     describeStopName: (placeKey: string) => placeNames.get(placeKey) ?? placeKey,
+    jumpTimerStatus: describeJumpTimerStatus(state, jumpMarks.markedAtMs),
+    jumpSampleCount: jumpSamples.length,
+    isEtaKnown: isDemo || quantumSpeed !== null || (plan?.quantumHopCount ?? 0) === 0,
+    markJumpStart() {
+      const markedAtMs = Date.now();
+      updateJumpMarks((current) => ({
+        markedAtMs: [...current.markedAtMs, markedAtMs].slice(-MAX_JUMP_MARKS),
+      }));
+    },
     setReward(missionId: string, rewardAuec: number | null) {
       updateLogInputs((current) => ({
         ...current,

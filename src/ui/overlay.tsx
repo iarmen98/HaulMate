@@ -2,6 +2,7 @@ import { I18nContext } from '../i18n/translate';
 import type { Translate } from '../i18n/translate';
 import type { HopKind } from '../routing';
 import { describeCargoLine } from './components/route-panel';
+import { CALIBRATED_JUMP_COUNT } from '../routing';
 import { formatSystemName } from './format';
 import { findLeg } from './planner-model';
 import { useDesktopHotkeys } from './hooks/use-desktop-hotkeys';
@@ -90,6 +91,21 @@ export function Overlay() {
             </div>
           )}
 
+          {planner.jumpSampleCount < CALIBRATED_JUMP_COUNT && planner.jumpTimerStatus !== 'idle' && (
+            <div class="overlay-jump">
+              {planner.jumpTimerStatus === 'ready' ? (
+                <button class="overlay-jump-button" onClick={planner.markJumpStart}>
+                  <b class="mono overlay-key">{hotkeys.markJumpStart}</b> {t('jumpMark')}
+                </button>
+              ) : (
+                <span class="overlay-hint">{t('jumpTiming')}</span>
+              )}
+              <span class="mono overlay-small">
+                {t('jumpProgress', { count: planner.jumpSampleCount, total: CALIBRATED_JUMP_COUNT })}
+              </span>
+            </div>
+          )}
+
           {upcoming.length > 0 && (
             <ol class="overlay-stops">
               {upcoming.map((visit, index) => (
@@ -119,7 +135,9 @@ export function Overlay() {
             </div>
             <div>
               <span class="overlay-label">{t('overlayEta').toUpperCase()}</span>
-              <span class="display overlay-figure">~{Math.round((plan?.totalMs ?? 0) / 60_000)} min</span>
+              <span class="display overlay-figure">
+                {planner.isEtaKnown ? `~${Math.round((plan?.totalMs ?? 0) / 60_000)} min` : '—'}
+              </span>
             </div>
           </div>
         </section>

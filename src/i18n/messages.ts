@@ -33,6 +33,14 @@ const en = {
   overlayEta: 'ETA',
   overlayIdle: 'No route yet. Accept hauling contracts.',
   overlayJumpTo: 'JUMP → {system}',
+  jumpTitle: 'Quantum speed',
+  jumpReady:
+    'Press {key} or the button when your quantum drive engages, so Haulmate learns how fast your ship is.',
+  jumpTiming: 'Timing this jump until you arrive…',
+  jumpIdle: 'Set a quantum target, then mark the moment you jump.',
+  jumpProgress: '{count} of {total} jumps timed',
+  jumpMark: 'Mark jump start',
+  etaAfterFirstJump: 'after your first timed jump',
   connectUnsupported:
     'Live reading needs Chrome or Edge on desktop. You can still open a Game.log file once.',
   reconnectTitle: 'Reconnect to your game folder',
@@ -154,6 +162,14 @@ const es: Record<MessageKey, string> = {
   overlayEta: 'Tiempo',
   overlayIdle: 'Aún no hay ruta. Acepta contratos de carga.',
   overlayJumpTo: 'SALTO → {system}',
+  jumpTitle: 'Velocidad cuántica',
+  jumpReady:
+    'Pulsa {key} o el botón cuando arranque el motor cuántico, así Haulmate aprende lo rápida que es tu nave.',
+  jumpTiming: 'Cronometrando este salto hasta que llegues…',
+  jumpIdle: 'Fija un destino cuántico y marca el momento en que saltas.',
+  jumpProgress: '{count} de {total} saltos cronometrados',
+  jumpMark: 'Marcar inicio del salto',
+  etaAfterFirstJump: 'tras tu primer salto cronometrado',
   connectUnsupported:
     'La lectura en directo necesita Chrome o Edge de escritorio. Aun así puedes abrir un Game.log una vez.',
   reconnectTitle: 'Vuelve a conectar la carpeta del juego',

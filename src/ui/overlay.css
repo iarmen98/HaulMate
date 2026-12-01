@@ -190,3 +190,24 @@ html.overlay-view body {
   font-size: 14px;
   font-weight: 600;
 }
+
+.overlay-jump {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.overlay-jump-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 170, 100, 0.6);
+  background: rgba(255, 122, 26, 0.18);
+  color: var(--accent-soft);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
